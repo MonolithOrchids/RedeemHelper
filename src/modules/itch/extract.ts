@@ -44,7 +44,7 @@ export async function prepareItchRedeemQueue(hrefs: string[], reporter?: ItchRep
 
   try {
     for (const href of [...new Set(hrefs)]) {
-      reportItch(reporter, '正在处理游戏/优惠包链接', 'info', href);
+      reportItch(reporter, 'Processing game/bundle link', 'info', href);
       if (BUNDLE_LINK_RE.test(href)) {
         let bundleGames = bundleCache.get(href);
         if (!bundleGames) {
@@ -95,7 +95,7 @@ export async function redeemItchQueue(
     if (originalTotal > 50 && completed % 30 === 0) await updateItchLinkage();
 
     if (item.status === 'login-required') {
-      reportItch(reporter, '检测到 itch.io 未登录，已终止剩余领取任务', 'error', game);
+      reportItch(reporter, 'Detected itch.io is not logged in; stopping remaining claims', 'error', game);
       break;
     }
   }
@@ -106,7 +106,7 @@ export async function redeemItchQueue(
 }
 
 export async function extractAndRedeemItchLinks(): Promise<void> {
-  reportItch(undefined, '正在提取链接，请稍候...');
+  reportItch(undefined, 'Extracting links, please wait...');
 
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href*="itch.io"]'))
     .filter((link) => !link.classList.contains('itch-io-game-link-owned'))
@@ -116,13 +116,13 @@ export async function extractAndRedeemItchLinks(): Promise<void> {
 
   const queue = await prepareItchRedeemQueue(links);
   await redeemItchQueue(queue);
-  reportItch(undefined, '全部领取完成！', 'success');
+  reportItch(undefined, 'All claims completed!', 'success');
 }
 
 // !DEBUG
 // unsafeWindow.extractAndRedeemItchLinks =  async (links: string[]): Promise<void> => {
-//   reportItch(undefined, '正在提取链接，请稍候...');
+//   reportItch(undefined, 'Extracting links, please wait...');
 //   const queue = await prepareItchRedeemQueue(links);
 //   await redeemItchQueue(queue);
-//   reportItch(undefined, '全部领取完成！', 'success');
+//   reportItch(undefined, 'All claims completed!', 'success');
 // }

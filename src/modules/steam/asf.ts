@@ -37,8 +37,8 @@ function showASFRequired(): void {
     closeOnClickOutside: false,
     className: 'swal-user',
     icon: 'warning',
-    title: '此功能需要在设置中配置ASF IPC并开启ASF功能！',
-    buttons: { confirm: '确定' }
+    title: 'This feature requires configuring ASF IPC and enabling ASF in settings!',
+    buttons: { confirm: 'OK' }
   });
 }
 
@@ -59,24 +59,24 @@ export function asfSend(command = ''): void {
   }
 
   const input = document.createElement('input');
-  input.placeholder = '输入ASF指令';
+  input.placeholder = 'Enter ASF command';
   input.value = command ? `!${command.replace(/^!/, '')}` : '';
 
   const modalPromise = showModal({
     closeOnClickOutside: false,
     className: 'swal-user',
-    text: '请在下方输入要执行的ASF指令：',
+    text: 'Enter the ASF command to execute below:',
     content: input,
     buttons: {
-      test: '连接测试',
-      redeem: '激活key',
-      pause: '暂停挂卡',
-      resume: '恢复挂卡',
-      '2fa': '获取令牌',
+      test: 'Test Connection',
+      redeem: 'Redeem Keys',
+      pause: 'Pause Farming',
+      resume: 'Resume Farming',
+      '2fa': 'Get 2FA',
       '2faok': '2faok',
-      more: '更多ASF指令',
-      confirm: '确定',
-      cancel: '取消'
+      more: 'More Commands',
+      confirm: 'OK',
+      cancel: 'Cancel'
     }
   });
   requestAnimationFrame(() => input.focus());
@@ -104,7 +104,7 @@ export function asfSend(command = ''): void {
       default: {
         const inputValue = input.value.trim();
         if (!inputValue) {
-          showModal({ closeOnClickOutside: false, title: 'ASF指令不能为空！', icon: 'warning', buttons: { confirm: '确定' } }).then(() => asfSend(command));
+          showModal({ closeOnClickOutside: false, title: 'ASF command cannot be empty!', icon: 'warning', buttons: { confirm: 'OK' } }).then(() => asfSend(command));
         } else {
           asfRedeem(inputValue);
         }
@@ -129,9 +129,9 @@ function showASFCommands(): void {
   showModal({
     closeOnClickOutside: false,
     className: 'swal-user',
-    text: 'ASF指令',
+    text: 'ASF Commands',
     content,
-    buttons: { confirm: '返回', cancel: '关闭' }
+    buttons: { confirm: 'Back', cancel: 'Close' }
   }).then((value) => {
     if (value) asfSend();
   });
@@ -145,9 +145,9 @@ export function swalRedeem(): void {
   showModal({
     closeOnClickOutside: false,
     className: 'swal-user',
-    title: '请输入要激活的key:',
+    title: 'Enter Steam keys to redeem:',
     content: textarea,
-    buttons: { confirm: '激活', cancel: '返回' }
+    buttons: { confirm: 'Redeem', cancel: 'Back' }
   }).then((value) => {
     if (value) {
       const keys = extractSteamKeys(textarea.value.trim());
@@ -156,7 +156,7 @@ export function swalRedeem(): void {
         const asfBot = setting.asfBot ? `${setting.asfBot} ` : '';
         asfRedeem(`!redeem ${asfBot}${keys.join(',')}`);
       } else {
-        showModal({ closeOnClickOutside: false, title: 'steam key不能为空！', icon: 'error', buttons: { confirm: '返回', cancel: '关闭' } }).then((v) => {
+        showModal({ closeOnClickOutside: false, title: 'Steam keys cannot be empty!', icon: 'error', buttons: { confirm: 'Back', cancel: 'Close' } }).then((v) => {
           if (v) swalRedeem();
         });
       }
@@ -169,12 +169,12 @@ export function swalRedeem(): void {
 export function asfTest(): void {
   const setting = getSteamSettings();
   if (!setting.asf) {
-    showModal({ closeOnClickOutside: false, title: '请先在设置中开启ASF功能', icon: 'warning', buttons: { confirm: '确定' } });
+    showModal({ closeOnClickOutside: false, title: 'Please enable ASF in settings first.', icon: 'warning', buttons: { confirm: 'OK' } });
     return;
   }
 
   const apiUrl = getASFUrl(setting);
-  showModal({ closeOnClickOutside: false, title: 'ASF连接测试', text: `正在尝试连接 "${apiUrl}"`, buttons: { confirm: '确定' } });
+  showModal({ closeOnClickOutside: false, title: 'ASF Connection Test', text: `Attempting to connect to "${apiUrl}"`, buttons: { confirm: 'OK' } });
 
   void request<ASFResponse>({
     method: 'POST',
@@ -185,14 +185,14 @@ export function asfTest(): void {
   }).then(({ status, data, text }) => {
     if (status === 200) {
       if (data?.Success === true && data.Message === 'OK' && data.Result) {
-        showModal({ closeOnClickOutside: false, title: 'ASF连接成功！', icon: 'success', text: `连接地址 "${apiUrl}" \n返回内容 "${data.Result.trim()}"`, buttons: { confirm: '确定' } });
+        showModal({ closeOnClickOutside: false, title: 'ASF connected successfully!', icon: 'success', text: `Endpoint: "${apiUrl}"\nResponse: "${data.Result.trim()}"`, buttons: { confirm: 'OK' } });
       } else if (data?.Message) {
-        showModal({ closeOnClickOutside: false, title: 'ASF连接成功？', icon: 'info', text: `连接地址 "${apiUrl}" \n返回内容 "${data.Message.trim()}"`, buttons: { confirm: '确定' } });
+        showModal({ closeOnClickOutside: false, title: 'ASF connected?', icon: 'info', text: `Endpoint: "${apiUrl}"\nResponse: "${data.Message.trim()}"`, buttons: { confirm: 'OK' } });
       } else {
-        showModal({ closeOnClickOutside: false, title: 'ASF连接失败！', icon: 'error', text: `连接地址 "${apiUrl}" \n返回内容 "${text ?? ''}"`, buttons: { confirm: '确定' } });
+        showModal({ closeOnClickOutside: false, title: 'ASF connection failed!', icon: 'error', text: `Endpoint: "${apiUrl}"\nResponse: "${text ?? ''}"`, buttons: { confirm: 'OK' } });
       }
     } else {
-      showModal({ closeOnClickOutside: false, title: `ASF连接失败：${status}`, icon: 'error', text: `连接地址 "${apiUrl}"`, buttons: { confirm: '确定' } });
+      showModal({ closeOnClickOutside: false, title: `ASF connection failed: ${status}`, icon: 'error', text: `Endpoint: "${apiUrl}"`, buttons: { confirm: 'OK' } });
     }
   });
 }
@@ -208,20 +208,20 @@ export function asfRedeem(command: string): void {
   showModal({
     closeOnClickOutside: false,
     className: 'swal-user',
-    text: `正在执行ASF指令：${command}`,
+    text: `Running ASF command: ${command}`,
     content: textarea,
-    buttons: isRedeemCommand ? { confirm: '提取未使用key', cancel: '关闭' } : { confirm: '确定' }
+    buttons: isRedeemCommand ? { confirm: 'Copy Unused Keys', cancel: 'Close' } : { confirm: 'OK' }
   }).then((value) => {
     if (!isRedeemCommand) return;
     GM_setValue('history', [document.querySelector('.rh-modal-content')?.innerHTML ?? '', textarea.value]);
     if (value) {
       const unusedKeys = textarea.value
         .split(/[(\r\n)\r\n]+/)
-        .filter((line) => /未使用/gim.test(line))
+        .filter((line) => /未使用|Unused/i.test(line))
         .join(',');
       if (unusedKeys) {
         GM_setClipboard(extractSteamKeys(unusedKeys).join(','));
-        showModal({ title: '复制成功！', icon: 'success' });
+        showModal({ title: 'Copied!', icon: 'success' });
       }
     }
   });
@@ -247,10 +247,10 @@ export function asfRedeem(command: string): void {
     showModal({
       closeOnClickOutside: false,
       className: 'swal-user',
-      title: `执行ASF指令(${command})失败！请检查ASF配置是否正确！`,
+      title: `Failed to execute ASF command (${command})! Please check your ASF settings.`,
       text: text || String(error ?? status),
       icon: 'error',
-      buttons: { confirm: '关闭' }
+      buttons: { confirm: 'Close' }
     });
   });
 }

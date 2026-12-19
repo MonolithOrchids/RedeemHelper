@@ -5,7 +5,7 @@ if (typeof trustedTypes !== 'undefined' && trustedTypes.createPolicy) {
         createScriptURL: (input: string) => input,
     });
 
-    // 修补 innerHTML
+    // Patch innerHTML
     const origInnerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML')!;
     Object.defineProperty(Element.prototype, 'innerHTML', {
         get: origInnerHTML.get,
@@ -20,7 +20,7 @@ if (typeof trustedTypes !== 'undefined' && trustedTypes.createPolicy) {
         enumerable: true,
     });
 
-    // 修补 outerHTML
+    // Patch outerHTML
     const origOuterHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML')!;
     Object.defineProperty(Element.prototype, 'outerHTML', {
         get: origOuterHTML.get,
@@ -35,7 +35,7 @@ if (typeof trustedTypes !== 'undefined' && trustedTypes.createPolicy) {
         enumerable: true,
     });
 
-    // 修补 insertAdjacentHTML
+    // Patch insertAdjacentHTML
     const origInsertAdjacentHTML = Element.prototype.insertAdjacentHTML;
     Element.prototype.insertAdjacentHTML = function(position, text) {
         origInsertAdjacentHTML.call(this, position, policy.createHTML(text));

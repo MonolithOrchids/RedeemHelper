@@ -28,7 +28,7 @@ function showSwalMessage(options: SwalOptions): Promise<unknown> {
 }
 
 function showCountryError(title: string): void {
-  void showSwalMessage({ title, icon: 'error', closeOnClickOutside: true, buttons: { confirm: '关闭' } });
+  void showSwalMessage({ title, icon: 'error', closeOnClickOutside: true, buttons: { confirm: 'Close' } });
 }
 
 function htmlToElement(html: string): HTMLElement {
@@ -122,13 +122,13 @@ function createRedeemContent(): HTMLElement {
   return htmlToElement(`
     <div id="registerkey_examples_text">
       <div class="notice_box_content" id="unusedKeyArea">
-        <b>未使用的Key：</b><br>
+        <b>Unused Keys:</b><br>
         <div><ol id="unusedKeys" align="left"></ol></div>
       </div>
       <div class="table-responsive table-condensed">
         <table class="table table-hover hclonely">
-          <caption><h2>激活记录</h2></caption>
-          <thead><tr><th>No.</th><th>Key</th><th>结果</th><th>详情</th><th>Sub</th></tr></thead>
+          <caption><h2>Redemption Log</h2></caption>
+          <thead><tr><th>No.</th><th>Key</th><th>Result</th><th>Details</th><th>Sub</th></tr></thead>
           <tbody></tbody>
         </table>
       </div><br>
@@ -138,7 +138,7 @@ function createRedeemContent(): HTMLElement {
 
 export function webRedeem(keysCsv: string): void {
   const redeemContent = createRedeemContent();
-  showSwalMessage({ title: '正在获取sessionID...', buttons: { confirm: '关闭' } });
+  showSwalMessage({ title: 'Fetching sessionID...', buttons: { confirm: 'Close' } });
 
   if (!getSteamSessionID()) {
     handleNoSession(keysCsv, redeemContent);
@@ -155,9 +155,9 @@ function handleNoSession(keysCsv: string, redeemContent: HTMLElement): void {
   }).then(async (response) => {
     if ((response.response?.finalUrl ?? '').includes('login') && !(await updateStoreAuth())) {
       showSwalMessage({
-        title: '请先登录steam！',
+        title: 'Please log in to Steam first!',
         icon: 'warning',
-        buttons: { confirm: '登录', cancel: '关闭' }
+        buttons: { confirm: 'Log In', cancel: 'Close' }
       }).then((value) => {
         if (value) window.open('https://store.steampowered.com/login/', '_blank');
       });
@@ -165,7 +165,7 @@ function handleNoSession(keysCsv: string, redeemContent: HTMLElement): void {
       setSteamSessionID(response.text?.match(/g_sessionID = "(.+?)";/)?.[1] || '');
       showRedeemDialog(keysCsv, redeemContent);
     } else {
-      showSwalMessage({ title: '获取sessionID失败！', icon: 'error', buttons: { confirm: '关闭' } });
+      showSwalMessage({ title: 'Failed to get sessionID!', icon: 'error', buttons: { confirm: 'Close' } });
     }
   });
 }
@@ -173,16 +173,16 @@ function handleNoSession(keysCsv: string, redeemContent: HTMLElement): void {
 function showRedeemDialog(keysCsv: string, redeemContent: HTMLElement): void {
   setRedeemRenderRoot(redeemContent);
   showSwalMessage({
-    title: '正在激活steam key...',
+    title: 'Redeeming Steam keys...',
     content: redeemContent,
-    buttons: { confirm: '提取未使用key', cancel: '关闭' }
+    buttons: { confirm: 'Copy Unused Keys', cancel: 'Close' }
   }).then((value) => {
     const modalContent = document.querySelector('.rh-modal-content');
     const textareaValue = modalContent?.querySelector<HTMLTextAreaElement>('textarea')?.value || '';
     GM_setValue('history', [modalContent?.innerHTML || '', textareaValue]);
     if (value) {
       GM_setClipboard(extractSteamKeys(redeemContent.querySelector('#unusedKeys')?.textContent || '').join(','));
-      showSwalMessage({ title: '复制成功！', icon: 'success' });
+      showSwalMessage({ title: 'Copied!', icon: 'success' });
     }
     clearRedeemRenderRoot(redeemContent);
   });
@@ -210,8 +210,8 @@ export function redeemSub(raw?: string): void {
       window.open('https://store.steampowered.com/account/licenses/', '_self');
     } else {
       showModal({
-        title: '全部激活完成，是否前往账户页面查看结果？',
-        buttons: { cancel: '取消', confirm: '确定' }
+        title: 'All SUBs activated! Open your account licenses page to view results?',
+        buttons: { cancel: 'Cancel', confirm: 'OK' }
       }).then((value) => {
         if (value) window.open('https://store.steampowered.com/account/licenses/', '_blank');
       });
@@ -223,11 +223,11 @@ export function redeemSub(raw?: string): void {
     if (loaded >= total) {
       showCompletion();
     } else {
-      showModal('正在激活…', `进度：${loaded}/${total}.`);
+      showModal('Activating…', `Progress: ${loaded}/${total}.`);
     }
   };
 
-  showModal('正在执行…', '请等待所有请求完成。 忽略所有错误，让它完成。');
+  showModal('Running…', 'Please wait for all requests to finish. Ignore any errors until completion.');
 
   freePackages.forEach((packageText) => {
     const packageId = Number.parseInt(packageText, 10);
@@ -263,14 +263,14 @@ export function changeStoreCountryFlow(): void {
     .then((cartData) => {
       const { currentArea, areas } = parseCartData(cartData);
       if (!currentArea || !areas || areas.length < 2) {
-        showSwalMessage({ title: '需要挂相应地区的梯子！', icon: 'warning' });
+        showSwalMessage({ title: 'A VPN/proxy for the target region is required!', icon: 'warning' });
         return;
       }
       showCountryChangeDialog(currentArea, areas);
     })
-    .catch(() => showCountryError('获取当前国家/地区失败！'));
+    .catch(() => showCountryError('Failed to get current country/region!'));
 
-  showSwalMessage({ title: '正在获取当前国家/地区...', icon: 'info' });
+  showSwalMessage({ title: 'Fetching current country/region...', icon: 'info' });
 }
 
 function fetchCartData(): Promise<string> {
@@ -309,12 +309,12 @@ function showCountryChangeDialog(currentArea: string, areas: string[]): void {
 
   const hint = document.createElement('p');
   hint.className = 'rh-country-picker-hint';
-  hint.textContent = '选择目标国家/地区后立即切换。';
+  hint.textContent = 'Select a target country/region to switch immediately.';
 
   const options = document.createElement('div');
   options.className = 'rh-country-options';
   options.setAttribute('role', 'radiogroup');
-  options.setAttribute('aria-label', '目标国家/地区（选择后立即切换）');
+  options.setAttribute('aria-label', 'Target country/region (switches immediately on selection)');
   content.append(hint, options);
 
   areas.forEach((area) => {
@@ -338,7 +338,7 @@ function showCountryChangeDialog(currentArea: string, areas: string[]): void {
     if (radio.checked) {
       const badge = document.createElement('span');
       badge.className = 'rh-country-badge';
-      badge.textContent = '当前';
+      badge.textContent = 'Current';
       label.appendChild(badge);
     }
 
@@ -347,14 +347,14 @@ function showCountryChangeDialog(currentArea: string, areas: string[]): void {
 
   showSwalMessage({
     closeOnClickOutside: false,
-    title: `当前国家/地区：${currentArea}`,
+    title: `Current Country/Region: ${currentArea}`,
     content,
-    buttons: { confirm: '关闭' }
+    buttons: { confirm: 'Close' }
   });
 }
 
 export async function changeCountry(country: string): Promise<void> {
-  void showSwalMessage({ icon: 'info', title: '正在更换国家/地区...', buttons: { confirm: '关闭' } });
+  void showSwalMessage({ icon: 'info', title: 'Changing country/region...', buttons: { confirm: 'Close' } });
   const response = await request({
     url: 'https://store.steampowered.com/country/setcountry',
     method: 'POST',
@@ -362,23 +362,23 @@ export async function changeCountry(country: string): Promise<void> {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }
   });
   if (!response.ok) {
-    showCountryError('更换失败！');
+    showCountryError('Failed to change country/region!');
     return;
   }
 
   const cart = await fetchCartData().then(parseCartData).catch(() => null);
   if (!cart?.currentArea) {
-    showCountryError('获取当前国家/地区失败！');
+    showCountryError('Failed to get current country/region!');
     return;
   }
 
   const { currentArea, areas } = cart;
   if (currentArea !== country) {
-    showCountryError('更换失败！');
+    showCountryError('Failed to change country/region!');
     return;
   }
 
-  await showSwalMessage({ title: '更换成功！', icon: 'success' });
+  await showSwalMessage({ title: 'Country/region changed successfully!', icon: 'success' });
   showCountryChangeDialog(currentArea, areas ?? []);
 }
 

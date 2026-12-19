@@ -16,7 +16,7 @@ function parseBundleGames(html: string, baseUrl: string): string[] {
 }
 
 export async function getItchBundleGames(url: string, reporter?: ItchReporter): Promise<string[]> {
-  reportItch(reporter, '正在获取优惠包信息...', 'info', url);
+  reportItch(reporter, 'Fetching bundle info...', 'info', url);
 
   const response = await request<string>({
     url,
@@ -24,12 +24,12 @@ export async function getItchBundleGames(url: string, reporter?: ItchReporter): 
   });
 
   if (!response.ok || !response.text) {
-    reportItch(reporter, '优惠包请求失败！', 'error', `${url} (${response.status} ${response.statusText})`);
+    reportItch(reporter, 'Failed to fetch bundle!', 'error', `${url} (${response.status} ${response.statusText})`);
     return [];
   }
 
   if (response.text.includes('not_active_notification')) {
-    reportItch(reporter, '优惠包活动已结束！', 'warning', url);
+    reportItch(reporter, 'Bundle promotion has ended!', 'warning', url);
     return [];
   }
 
@@ -61,7 +61,7 @@ export async function redeemCurrentItchBundle(): Promise<void> {
   const originalTotal = games.length;
   const unownedGames = await removeOwnedItchGames(games);
   if (unownedGames.length === 0) {
-    reportItch(undefined, '所有游戏都已拥有！', 'success');
+    reportItch(undefined, 'All games are already owned!', 'success');
     return;
   }
   let completed = 0;

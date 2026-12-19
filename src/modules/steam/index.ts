@@ -83,7 +83,7 @@ export function initSteam(): void {
     if ((error as Error).message?.includes('TrustedHTML')) {
       return;
     }
-    showModal('AuTo Redeem Steamkey脚本执行出错，详情请查看控制台！', (error as Error).stack, 'error');
+    showModal('RedeemHelper Steam module encountered an error. Check the console for details!', (error as Error).stack, 'error');
   }
 }
 
@@ -113,10 +113,10 @@ function bindSteamDBFreePackages(): void {
 function initSteamLicensesPage(): void {
   document.querySelector('h2.pageheader')?.parentElement?.insertAdjacentHTML('beforeend', `
     <div style="float: left;">
-      <textarea class="registerkey_input_box_text" rows="1" name="product_key" id="gameSub" placeholder="输入SUB,多个SUB之间用英文逗号连接" style="margin: 3px 0px 0px; width: 400px; height: 15px;background-color:#102634; padding: 6px 18px 6px 18px; font-weight:bold; color:#fff;"></textarea> &nbsp;
+      <textarea class="registerkey_input_box_text" rows="1" name="product_key" id="gameSub" placeholder="Enter SUBs (comma-separated for multiple)" style="margin: 3px 0px 0px; width: 400px; height: 15px;background-color:#102634; padding: 6px 18px 6px 18px; font-weight:bold; color:#fff;"></textarea> &nbsp;
     </div>
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="width: 95px; height: 30px;" id="buttonSUB"><span>激活SUB</span></a>
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="width: 125px; height: 30px;margin-left:5px" id="changeCountry-account"><span>更改国家/地区</span></a>`);
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="min-width: 95px; height: 30px;" id="buttonSUB"><span>Redeem SUBs</span></a>
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="min-width: 125px; height: 30px;margin-left:5px" id="changeCountry-account"><span>Change Country/Region</span></a>`);
 
   document.querySelector('#buttonSUB')?.addEventListener('click', () => redeemSub());
   document.querySelector('#changeCountry-account')?.addEventListener('click', changeStoreCountryFlow);
@@ -131,7 +131,7 @@ function bindStoreCountryShortcut(): void {
   const accountPulldown = document.querySelector('#account_pulldown');
   if (!accountPulldown || document.querySelector('#changeCountry')) return;
 
-  accountPulldown.insertAdjacentHTML('beforebegin', '<span id="changeCountry" style="cursor:pointer;display:inline-block;padding-left:4px;line-height:25px" class="global_action_link persona_name_text_content">更改国家/地区 |</span>');
+  accountPulldown.insertAdjacentHTML('beforebegin', '<span id="changeCountry" style="cursor:pointer;display:inline-block;padding-left:4px;line-height:25px" class="global_action_link persona_name_text_content">Change Country/Region |</span>');
   document.querySelector('#changeCountry')?.addEventListener('click', changeStoreCountryFlow);
 }
 
@@ -144,7 +144,7 @@ function redeemAllPageKeys(): void {
   button.className = 'btn btn-default';
   button.style.display = 'none';
   button.style.zIndex = '9999';
-  button.textContent = '激活本页面所有key(共0个)';
+  button.textContent = 'Redeem all keys on this page (0)';
   div.append(button);
   document.body.append(div);
 
@@ -156,13 +156,13 @@ function redeemAllPageKeys(): void {
       if (previousKeyList !== keyList) {
         previousKeyList = keyList;
         button.dataset.key = keyList;
-        button.textContent = `激活本页面所有key(共${keys.length}个)`;
+        button.textContent = `Redeem all keys on this page (${keys.length})`;
         button.style.display = 'block';
       }
     } else if (button.style.display === 'block') {
       previousKeyList = '';
       button.style.display = 'none';
-      button.textContent = '激活本页面所有key(共0个)';
+      button.textContent = 'Redeem all keys on this page (0)';
     }
   }, 1000);
 

@@ -33,8 +33,8 @@ const finalUpdateGuard = /originalTotal <= 50 \|\| completed === 0 \|\| complete
 assert.match(extractSource, finalUpdateGuard);
 assert.equal(bundleSource.match(new RegExp(finalUpdateGuard.source, 'g'))?.length, 2);
 assert.match(extractSource, /onPrepared\?\.\(unownedGames\.length, originalTotal - unownedGames\.length\)/);
-assert.match(autoConsoleSource, /本轮待入库/);
-assert.match(autoConsoleSource, /实际需入库 \$\{remaining\} 个/);
+assert.match(autoConsoleSource, /Pending This Cycle/);
+assert.match(autoConsoleSource, /\$\{remaining\} left to claim/);
 
 const compiled = await build({
   entryPoints: ['src/modules/itch/linkage.ts'],
@@ -90,9 +90,9 @@ globalThis.document = {
 globalThis.__showLinkageModal = async (options) => {
   modalCalls.push(options);
   if (modalCalls.length === 1) {
-    assert.equal(options.title, '输入Itch联动码');
+    assert.equal(options.title, 'Enter itch.io Linkage Code');
     assert.equal(options.content.value, 'savedCode');
-    assert.equal(options.content.getAttribute('aria-label'), 'Itch联动码');
+    assert.equal(options.content.getAttribute('aria-label'), 'itch.io Linkage Code');
     options.content.value = '  newCode  ';
   }
   return true;
@@ -102,7 +102,7 @@ await linkageModule.setItchLinkageCode();
 assert.deepEqual(savedWrite, { key: 'itchLinkageCode', value: 'newCode' });
 assert.equal(inputFocused, true);
 assert.equal(inputSelected, true);
-assert.equal(modalCalls[1].title, 'Itch联动码不可用');
+assert.equal(modalCalls[1].title, 'itch.io Linkage Code Unavailable');
 assert.equal(modalCalls[1].icon, 'error');
 
 savedCode = 'keepCode';

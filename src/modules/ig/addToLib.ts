@@ -46,11 +46,11 @@ function syncOwnedIndieGalaLinks(): void {
 
 async function promptLogin(): Promise<void> {
   const result = await showModal({
-    title: '请先登录！',
+    title: 'Please log in first!',
     icon: 'error',
     showCancelButton: true,
-    confirmButtonText: '登录',
-    cancelButtonText: '关闭'
+    confirmButtonText: 'Log In',
+    cancelButtonText: 'Close'
   } as SwalOptions);
 
   if (result) {
@@ -62,7 +62,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
   const href = target;
 
   void showModal({
-    title: '正在获取入库链接...',
+    title: 'Fetching library link...',
     text: href,
     icon: 'info'
   });
@@ -77,7 +77,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
   if (!pageResponse.text) {
     console.error(pageResponse);
     updateModal({
-      title: '获取入库链接失败！',
+      title: 'Failed to fetch library link!',
       text: href,
       icon: 'error'
     });
@@ -86,7 +86,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
 
   if (pageResponse.text.includes('loginRedirect')) {
     updateModal({
-      title: '请先登录！',
+      title: 'Please log in first!',
       text: 'https://www.indiegala.com/login',
       icon: 'error'
     });
@@ -97,7 +97,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
   if (!addRequest) {
     console.error(pageResponse);
     updateModal({
-      title: '获取入库Id失败！',
+      title: 'Failed to get library ID!',
       text: href,
       icon: 'error'
     });
@@ -105,7 +105,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
   }
 
   updateModal({
-    title: '正在入库...',
+    title: 'Adding to library...',
     text: href,
     icon: 'info'
   });
@@ -125,7 +125,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
 
   if (addResponse.data?.status === 'ok') {
     updateModal({
-      title: '入库成功！',
+      title: 'Added to library!',
       text: href,
       icon: 'success'
     });
@@ -135,7 +135,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
 
   if (addResponse.data?.status === 'added') {
     updateModal({
-      title: '已在库中！',
+      title: 'Already in library!',
       text: href,
       icon: 'warning'
     });
@@ -149,7 +149,7 @@ export async function addToIndiegalaLibrary(target: string): Promise<boolean | n
 
   console.error(addResponse);
   updateModal({
-    title: '入库失败！',
+    title: 'Failed to add to library!',
     text: href,
     icon: 'error'
   });

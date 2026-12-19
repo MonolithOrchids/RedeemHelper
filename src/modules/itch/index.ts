@@ -217,15 +217,15 @@ function injectDraggableButton(options: {
 function injectItchActionButtons(): void {
   injectDraggableButton({
     id: ITCH_EXTRACT_BUTTON_ID,
-    text: '一键领取',
-    title: '点击一键领取，拖拽可移动位置',
+    text: 'Claim All',
+    title: 'Click to claim all, drag to move',
     positionKey: ITCH_EXTRACT_BUTTON_POSITION_KEY,
     onClick: () => { void runItchExtract(); }
   });
   injectDraggableButton({
     id: ITCH_AUTO_CONSOLE_BUTTON_ID,
-    text: '自动领取控制台',
-    title: '打开自动领取控制台，拖拽可移动位置',
+    text: 'Auto-Claim Console',
+    title: 'Open Auto-Claim Console, drag to move',
     positionKey: ITCH_AUTO_CONSOLE_BUTTON_POSITION_KEY,
     onClick: () => {
       observer?.disconnect();
@@ -240,7 +240,7 @@ function createRedeemButton(href: string): HTMLButtonElement {
   button.type = 'button';
   button.dataset.targetUrl = href;
   setInlineAction(button, redeemItchAction);
-  button.textContent = '领取';
+  button.textContent = 'Claim';
 
   if (window.location.hostname === 'freegames.codes') {
     button.className = 'details__buy rh-claim-button';
@@ -277,7 +277,7 @@ function injectBundleButton(): void {
   button.className = 'button';
   // button.dataset.targetUrl = window.location.href;
   setInlineAction(button, redeemItchBundleAction);
-  button.textContent = '后台领取';
+  button.textContent = 'Background Claim';
 
   const buyRowButton = document.querySelector('.promotion_buy_row .buy_game_btn');
   if (buyRowButton) {
@@ -305,7 +305,7 @@ function injectGameButton(): void {
   button.className = 'button';
   button.dataset.targetUrl = window.location.href;
   setInlineAction(button, redeemItchAction);
-  button.textContent = '后台领取';
+  button.textContent = 'Background Claim';
 
   const buyRowButton = document.querySelectorAll('.buy_row .buy_btn');
   if (buyRowButton.length > 0) {

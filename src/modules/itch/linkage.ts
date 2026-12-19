@@ -28,17 +28,17 @@ export async function setItchLinkageCode(): Promise<void> {
   const input = document.createElement('input');
   input.type = 'text';
   input.value = savedCode;
-  input.placeholder = 'Itch 联动服务的全局变量名';
+  input.placeholder = 'Global variable name of the itch.io linkage service';
   input.autocomplete = 'off';
-  input.setAttribute('aria-label', 'Itch联动码');
+  input.setAttribute('aria-label', 'itch.io Linkage Code');
 
   const resultPromise = showModal({
-    title: '输入Itch联动码',
-    text: '请输入提供 Itch 联动服务的全局变量名。',
+    title: 'Enter itch.io Linkage Code',
+    text: 'Enter the global variable name that provides the itch.io linkage service.',
     content: input,
     buttons: {
-      confirm: '保存',
-      cancel: '取消'
+      confirm: 'Save',
+      cancel: 'Cancel'
     }
   });
   input.focus();
@@ -52,8 +52,8 @@ export async function setItchLinkageCode(): Promise<void> {
 
   if (linkageCode && !getItchLinkage()) {
     await showModal({
-      title: 'Itch联动码不可用',
-      text: '未找到已连接的 Itch 联动服务，请确认联动码及对应脚本已启用。',
+      title: 'itch.io Linkage Code Unavailable',
+      text: 'No connected itch.io linkage service was found. Please verify the linkage code and ensure the companion script is enabled.',
       icon: 'error'
     });
   }

@@ -63,7 +63,7 @@ function addButtons(): void {
     button.type = 'button';
     button.className = `rh-claim-button ${GOG_BUTTON_CLASS}`;
     setInlineAction(button, claimGOGAction);
-    button.textContent = '领取';
+    button.textContent = 'Claim';
 
     link.after(button);
   }
@@ -80,7 +80,7 @@ function collectBatchLinks(): string[] {
 
 async function claimGOGGiveaway(url: string): Promise<boolean> {
   void showModal({
-    title: '正在领取GOG...',
+    title: 'Claiming GOG giveaway...',
     text: '',
     icon: 'info'
   });
@@ -101,7 +101,7 @@ async function claimGOGGiveaway(url: string): Promise<boolean> {
   if (response.status === 201
     || (response.status === 409 && response.data?.message === 'Already claimed')) {
     updateOrShowModal({
-      title: '领取成功！',
+      title: 'Claimed successfully!',
       text: '',
       icon: 'success'
     });
@@ -109,8 +109,8 @@ async function claimGOGGiveaway(url: string): Promise<boolean> {
   }
 
   updateOrShowModal({
-    title: '领取失败！',
-    text: response.data?.message || `状态码: ${response.status}`,
+    title: 'Claim failed!',
+    text: response.data?.message || `Status code: ${response.status}`,
     icon: 'error'
   });
   return false;
@@ -138,14 +138,14 @@ export async function runGOGBatch(): Promise<void> {
 
   if (failedLinks.length === 0) {
     void showModal({
-      title: '全部领取完成！',
+      title: 'All giveaways claimed!',
       icon: 'success'
     });
     return;
   }
 
   void showModal({
-    title: '以下任务未完成！',
+    title: 'Some items failed to claim:',
     icon: 'warning',
     text: failedLinks.join('\n')
   });

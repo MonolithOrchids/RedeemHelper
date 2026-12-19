@@ -3,13 +3,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SOURCE_URL = 'https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Commands-zh-CN';
+const SOURCE_URL = 'https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Commands';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 const outputFile = path.join(repoRoot, 'src', 'modules', 'steam', 'asfCommands.generated.ts');
 
-const fallbackTable = `<table class="hclonely" role="table"><thead><tr><th>命令</th><th>权限</th><th>描述</th><th>操作</th></tr></thead><tbody><tr><td><code>stats</code></td><td><code>Owner</code></td><td>显示 ASF 进程统计信息。</td><td><button type="button" class="rh-modal-button rh-asf-use" data-command="stats">使用</button></td></tr></tbody></table>`;
+const fallbackTable = `<table class="hclonely" role="table"><thead><tr><th>Command</th><th>Access</th><th>Description</th><th>Action</th></tr></thead><tbody><tr><td><code>stats</code></td><td><code>Owner</code></td><td>Displays ASF process statistics.</td><td><button type="button" class="rh-modal-button rh-asf-use" data-command="stats">Use</button></td></tr></tbody></table>`;
 
 function escapeForTemplateLiteral(text) {
   return text.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
@@ -20,15 +20,15 @@ function toModuleSource(tableHtml) {
 }
 
 function extractCommandsTable(html) {
-  const headingMatch = html.match(/<h2[^>]*class="heading-element"[^>]*>\s*命令\s*<\/h2>/i);
+  const headingMatch = html.match(/<h2[^>]*class="heading-element"[^>]*>\s*Commands\s*<\/h2>/i);
   if (!headingMatch || headingMatch.index === undefined) {
-    throw new Error('Failed to locate 命令 heading block.');
+    throw new Error('Failed to locate Commands heading block.');
   }
 
   const afterHeading = html.slice(headingMatch.index + headingMatch[0].length);
   const tableMatch = afterHeading.match(/<table[^>]*role="table"[^>]*>[\s\S]*?<\/table>/i);
   if (!tableMatch) {
-    throw new Error('Failed to locate commands table after 命令 heading.');
+    throw new Error('Failed to locate commands table after Commands heading.');
   }
 
   return tableMatch[0];
@@ -59,10 +59,10 @@ function appendActionColumn(tableHtml) {
   let result = tableHtml;
   result = result.replace(/<thead>([\s\S]*?)<\/thead>/i, (theadMatch, inner) => {
     const updated = inner.replace(/<tr>([\s\S]*?)<\/tr>/i, (trMatch, trInner) => {
-      if (/<th[^>]*>\s*操作\s*<\/th>/i.test(trInner)) {
+      if (/<th[^>]*>\s*Action\s*<\/th>/i.test(trInner)) {
         return `<tr>${trInner}</tr>`;
       }
-      return `<tr>${trInner}<th>操作</th></tr>`;
+      return `<tr>${trInner}<th>Action</th></tr>`;
     });
     return `<thead>${updated}</thead>`;
   });
@@ -75,7 +75,7 @@ function appendActionColumn(tableHtml) {
 
       const firstCodeMatch = rowInner.match(/<td[^>]*>[\s\S]*?<code[^>]*>([\s\S]*?)<\/code>[\s\S]*?<\/td>/i);
       const command = firstCodeMatch ? firstCodeMatch[1].replace(/<[^>]+>/g, '').trim() : '';
-      const actionCell = `<td><button type="button" class="rh-modal-button rh-asf-use" data-command="${command.replace(/"/g, '&quot;')}">使用</button></td>`;
+      const actionCell = `<td><button type="button" class="rh-modal-button rh-asf-use" data-command="${command.replace(/"/g, '&quot;')}">Use</button></td>`;
       return `<tr>${rowInner}${actionCell}</tr>`;
     });
     return `<tbody>${updatedRows}</tbody>`;

@@ -21,17 +21,17 @@ interface RedeemResponse {
 }
 
 const FAILURE_DETAILS: Record<number, string> = {
-  14: '无效激活码',
-  15: '重复激活',
-  53: '次数上限',
-  13: '地区限制',
-  9: '已拥有',
-  24: '缺少主游戏',
-  36: '需要PS3?',
-  50: '这是充值码'
+  14: 'Invalid key',
+  15: 'Duplicate key',
+  53: 'Rate limited',
+  13: 'Region locked',
+  9: 'Already owned',
+  24: 'Missing base game',
+  36: 'Requires PS3?',
+  50: 'Steam Wallet code'
 };
 
-const UNUSED_KEY_REASONS = ['次数上限', '地区限制', '已拥有', '缺少主游戏', '其他错误', '未知错误', '网络错误或超时'];
+const UNUSED_KEY_REASONS = ['Rate limited', 'Region locked', 'Already owned', 'Missing base game', 'Other error', 'Unknown error', 'Network error or timeout'];
 const AUTO_DIVIDE_NUM = 9;
 const WAITING_SECONDS = 20;
 
@@ -45,14 +45,14 @@ const state = {
 };
 
 const texts = {
-  fail: '失败',
-  success: '成功',
-  network: '网络错误或超时',
-  line: '——',
+  fail: 'Failed',
+  success: 'Success',
+  network: 'Network error or timeout',
+  line: '—',
   nothing: '',
-  others: '其他错误',
-  redeeming: '激活中',
-  waiting: '等待中'
+  others: 'Other error',
+  redeeming: 'Redeeming',
+  waiting: 'Waiting'
 };
 
 function getSessionID(): string {
@@ -114,7 +114,7 @@ function createCell(tag: 'td' | 'th', html: string, className?: string): HTMLTab
 function createSubCell(subId: number, subName: string): HTMLTableCellElement {
   const cell = document.createElement('td');
   if (subId === 0) {
-    cell.textContent = '——';
+    cell.textContent = '—';
     return cell;
   }
 
@@ -168,7 +168,7 @@ export function tableWaitKey(key: string): void {
   const row = document.createElement('tr');
   row.append(createCell('td', String(state.keyCount), 'nobr'));
   row.append(createCell('td', `<code>${key}</code>`, 'nobr'));
-  const waitCell = createCell('td', `${texts.waiting} (${WAITING_SECONDS}秒)...`);
+  const waitCell = createCell('td', `${texts.waiting} (${WAITING_SECONDS}s)...`);
   waitCell.colSpan = 3;
   row.append(waitCell);
   tbody()?.prepend(row);
@@ -307,7 +307,7 @@ export const registerkey = registerSteamKeys;
 
 function copyUnusedKeys(): void {
   GM_setClipboard(extractSteamKeys(queryRedeemRoot('#unusedKeys')?.textContent || '').join(','));
-  showModal({ title: '复制成功！', icon: 'success' });
+  showModal({ title: 'Copied!', icon: 'success' });
 }
 
 export function toggleUnusedKeyArea(): void {
@@ -329,14 +329,14 @@ export function initSteamRedeemPage(): void {
   if (examples) {
     examples.innerHTML = `
       <div class="notice_box_content" id="unusedKeyArea" style="display: none">
-        <b>未使用的Key：</b>
-        <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" id="copyUnuseKey"><span>提取未使用key</span></a><br>
+        <b>Unused Keys:</b>
+        <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" id="copyUnuseKey"><span>Copy Unused Keys</span></a><br>
         <div><ol id="unusedKeys"></ol></div>
       </div>
       <div class="table-responsive table-condensed">
         <table class="table table-hover" style="display: none">
-          <caption><h2>激活记录</h2></caption>
-          <thead><tr><th>No.</th><th>Key</th><th>结果</th><th>详情</th><th>Sub</th></tr></thead>
+          <caption><h2>Redemption Log</h2></caption>
+          <thead><tr><th>No.</th><th>Key</th><th>Result</th><th>Details</th><th>Sub</th></tr></thead>
           <tbody></tbody>
         </table>
       </div><br>`;
@@ -345,7 +345,7 @@ export function initSteamRedeemPage(): void {
 
   const inputBox = document.querySelector<HTMLElement>('.registerkey_input_box_text')?.parentElement;
   inputBox?.style.setProperty('float', 'none');
-  inputBox?.insertAdjacentHTML('beforeend', '<textarea class="form-control" rows="3" id="inputKey" placeholder="支持批量激活，可以把整个网页文字复制过来&#10;若一次激活的Key的数量超过9个则会自动分批激活（等待20秒）&#10;激活多个SUB时每个SUB之间用英文逗号隔开" style="margin: 3px 0px 0px; width: 525px; height: 102px;"></textarea><br>');
+  inputBox?.insertAdjacentHTML('beforeend', '<textarea class="form-control" rows="3" id="inputKey" placeholder="Supports batch redemption — you can paste text from an entire page&#10;More than 9 keys will be redeemed in batches automatically (20s delay)&#10;Separate multiple SUBs with commas" style="margin: 3px 0px 0px; width: 525px; height: 102px;"></textarea><br>');
 
   const keyFromUrl = new URL(window.location.href).searchParams.get('key');
   if (keyFromUrl) {
@@ -360,9 +360,9 @@ export function initSteamRedeemPage(): void {
   const registerButton = document.querySelector<HTMLElement>('#register_btn');
   registerButton?.parentElement?.style.setProperty('margin', '10px 0');
   registerButton?.parentElement?.insertAdjacentHTML('beforeend', `
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemKey"><span>激活key</span></a> &nbsp;&nbsp;
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemSub"><span>激活sub</span></a> &nbsp;&nbsp;
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="changeCountry"><span>更换国家/地区</span></a> &nbsp;&nbsp;`);
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemKey"><span>Redeem Keys</span></a> &nbsp;&nbsp;
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemSub"><span>Redeem SUBs</span></a> &nbsp;&nbsp;
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="changeCountry"><span>Change Country/Region</span></a> &nbsp;&nbsp;`);
   registerButton?.remove();
 
   document.querySelector('#copyUnuseKey')?.addEventListener('click', copyUnusedKeys);
@@ -395,13 +395,13 @@ function activateCopiedProduct(event: ClipboardEvent): void {
 
   if (/^([\w\W]*)?([\d\w]{5}(-[\d\w]{5}){2}(\r|,|，)?){1,}/.test(productKey)) {
     if (!document.querySelector('div.rh-modal-overlay')) {
-      showModal({ title: '检测到神秘key,是否激活？', icon: 'success', buttons: { confirm: '激活', cancel: '取消' } }).then((value) => {
+      showModal({ title: 'Steam key detected. Redeem now?', icon: 'success', buttons: { confirm: 'Redeem', cancel: 'Cancel' } }).then((value) => {
         if (value) registerSteamKeys(productKey);
       });
     }
   } else if ((/^![\w\d]+\s+asf\s+.+/gi.test(productKey) || /^!ALA\s+.+/gi.test(productKey)) && setting.asf) {
     if (!document.querySelector('div.rh-modal-overlay')) {
-      showModal({ closeOnClickOutside: false, className: 'swal-user', title: '检测到您复制了以下ASF指令，是否执行？', text: productKey, buttons: { confirm: '执行', cancel: '取消' } }).then((value) => {
+      showModal({ closeOnClickOutside: false, className: 'swal-user', title: 'Detected copied ASF command. Execute it?', text: productKey, buttons: { confirm: 'Execute', cancel: 'Cancel' } }).then((value) => {
         if (value) asfRedeem(productKey);
       });
     }
@@ -411,8 +411,8 @@ function activateCopiedProduct(event: ClipboardEvent): void {
 function bindSelectListener(): void {
   const icon = document.createElement('div');
   icon.className = 'icon-div';
-  icon.title = '激活';
-  icon.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABsFBMVEVHcEz9/f3+/v8Tdaf///8LGTP+/v4NPWX+/v8GGDj8/f4OGzX///////////8ZJ1ALJ0oNGzf+/v4mOGXX2+T8/f3z9vkPH0UjMFj5+fr///8NGzMJG0ERHS8SKEgXW40Ubp8WY5Ula5ePnrb3+PlnhKUfQ3Q3R3C2vMvt8PRcZH7///8TgrMTgbITfa4YNmcPHDT///8JGj0HGT2rucxGWYJ0g6H///9aZYbGy9jFyNQhL1TO0dp5lbOTma39/f7///+Sl6br7O6SlqT///////8UY5UUY5UJGTgTc6QThLUTfa8VToETdKYQK1sRK1sUWowUY5X///+mq7tlc5MzWX7Mztl5gZuytcJPV3AjL08iLlEUTYAUPXATK10Tfa4FO3IVToHEz9wAL2fj5+5GUG4JFz1mbIC8wMsFFzYFGDwHGkILGTIJG0cLHUoFGD8RJFMUU4YUN2kOIE4TSHsUYJMUbqAUQnUVTYAQLWEUWowUPG8SKFoTZ5kRHDATfq8Tdqf///8IIFQUaJkeWYrA0N4JMmgHQndAc5wJTYIIVooGXpNllrdchanT3ui2xtaZV9eJAAAAaXRSTlMAj/j97/vmAtD8xzncwJvwJay59uHd/ObqgnBtlpgLPfz8Femx+/7s0vitXqVLf53k3VmE9fDr59vaxLSY/qmGRnxeXjI/lGy5MLbr+8A/cPuiqLzgfLHJhJfN17bjr6z8xfmu9cH4cHitMXlOAAACjUlEQVQ4y2XTh1faQBgA8IMGQqCiGPaQAgUE3OLeFTfurR120SYkAQSrQUABUSyOf7l3kQC+/i7JfXff9/Ly4DsAXuA4AG0qi02jsVlUbS/rRnCpsvXkqnpsKmGrnsZBy2KOyTGyHBrooWlpeAkMLAzDyBiRDIayvloFnKwMJSOoKgJGsghD9YsVOLASBEE3pKtz/8t34MBCEXQddbQ7O/trjKAiVB96BY630I2ow1BobjoUmjXQdAR+KRyL0Ug0VhWlD+c+jBkMxzNzM3BXgwrWog1oYyBgODr47adnpv2xSBT+HkDDRlgxz9H+wM/jgNkc8BvNBzGWtQLgNLAcy8JbGLFJs3HSZDJNmQzjpmaWM7SBviRXk2SbxyXGSQkCI1jAqUB/Mp6sYbfV6mGvWq2W7JOSPQ7urIPuJBsXccNbkNG7t7cf397aQQkrMLUPZLh4JoMushV5P0yS3vatUbSV+QwkytaRQbJQ4DOFwqiySQnBR1PTKAnTPCyY0ikUSoVrgPcOjihE2vYdPnPK8yTfDczytwKtbsQVhHOvTqcd4Hn+VMCvg2lM3itHMK3LMyiXD/UGPbeXkFBwuQacrh8Yhg1hiM8TxHxu/vT8UvQJtud3j/ubVKCXTrix8O15Xaob/hf21MlJOZiX5qXSvHvi+Tacqgmn7Kgfvl6E7+58ped8vpTyTdwlLkThi49CP9gTiZv7R/1juXxTerpPNEINA6/d9Eb6/kH/VNKXbtJ1G+kFsSk3zxyOv46Hh3KlclbjOJsHYleDzWKxmK1UskUkixSzxfnGc9f1DvkjQvHCq6OHL61eX1+/qYLR6tKrw4lKOr+sXFWtdNj/O99wiTs7uzqWlzu6Op14Pf0P2PD9NrHDeWsAAAAASUVORK5CYII=" class="icon-img" alt="激活图标">';
+  icon.title = 'Redeem';
+  icon.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABsFBMVEVHcEz9/f3+/v8Tdaf///8LGTP+/v4NPWX+/v8GGDj8/f4OGzX///////////8ZJ1ALJ0oNGzf+/v4mOGXX2+T8/f3z9vkPH0UjMFj5+fr///8NGzMJG0ERHS8SKEgXW40Ubp8WY5Ula5ePnrb3+PlnhKUfQ3Q3R3C2vMvt8PRcZH7///8TgrMTgbITfa4YNmcPHDT///8JGj0HGT2rucxGWYJ0g6H///9aZYbGy9jFyNQhL1TO0dp5lbOTma39/f7///+Sl6br7O6SlqT///////8UY5UUY5UJGTgTc6QThLUTfa8VToETdKYQK1sRK1sUWowUY5X///+mq7tlc5MzWX7Mztl5gZuytcJPV3AjL08iLlEUTYAUPXATK10Tfa4FO3IVToHEz9wAL2fj5+5GUG4JFz1mbIC8wMsFFzYFGDwHGkILGTIJG0cLHUoFGD8RJFMUU4YUN2kOIE4TSHsUYJMUbqAUQnUVTYAQLWEUWowUPG8SKFoTZ5kRHDATfq8Tdqf///8IIFQUaJkeWYrA0N4JMmgHQndAc5wJTYIIVooGXpNllrdchanT3ui2xtaZV9eJAAAAaXRSTlMAj/j97/vmAtD8xzncwJvwJay59uHd/ObqgnBtlpgLPfz8Femx+/7s0vitXqVLf53k3VmE9fDr59vaxLSY/qmGRnxeXjI/lGy5MLbr+8A/cPuiqLzgfLHJhJfN17bjr6z8xfmu9cH4cHitMXlOAAACjUlEQVQ4y2XTh1faQBgA8IMGQqCiGPaQAgUE3OLeFTfurR120SYkAQSrQUABUSyOf7l3kQC+/i7JfXff9/Ly4DsAXuA4AG0qi02jsVlUbS/rRnCpsvXkqnpsKmGrnsZBy2KOyTGyHBrooWlpeAkMLAzDyBiRDIayvloFnKwMJSOoKgJGsghD9YsVOLASBEE3pKtz/8t34MBCEXQddbQ7O/trjKAiVB96BY630I2ow1BobjoUmjXQdAR+KRyL0Ug0VhWlD+c+jBkMxzNzM3BXgwrWog1oYyBgODr47adnpv2xSBT+HkDDRlgxz9H+wM/jgNkc8BvNBzGWtQLgNLAcy8JbGLFJs3HSZDJNmQzjpmaWM7SBviRXk2SbxyXGSQkCI1jAqUB/Mp6sYbfV6mGvWq2W7JOSPQ7urIPuJBsXccNbkNG7t7cf397aQQkrMLUPZLh4JoMushV5P0yS3vatUbSV+QwkytaRQbJQ4DOFwqiySQnBR1PTKAnTPCyY0ikUSoVrgPcOjihE2vYdPnPK8yTfDczytwKtbsQVhHOvTqcd4Hn+VMCvg2lM3itHMK3LMyiXD/UGPbeXkFBwuQacrh8Yhg1hiM8TxHxu/vT8UvQJtud3j/ubVKCXTrix8O15Xaob/hf21MlJOZiX5qXSvHvi+Tacqgmn7Kgfvl6E7+58ped8vpTyTdwlLkThi49CP9gTiZv7R/1juXxTerpPNEINA6/d9Eb6/kH/VNKXbtJ1G+kFsSk3zxyOv46Hh3KlclbjOJsHYleDzWKxmK1UskUkixSzxfnGc9f1DvkjQvHCq6OHL61eX1+/qYLR6tKrw4lKOr+sXFWtdNj/O99wiTs7uzqWlzu6Op14Pf0P2PD9NrHDeWsAAAAASUVORK5CYII=" class="icon-img" alt="Redeem icon">';
   document.documentElement.append(icon);
 
   document.addEventListener('selectionchange', () => {

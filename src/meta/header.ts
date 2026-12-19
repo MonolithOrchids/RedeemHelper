@@ -1,15 +1,14 @@
 export const USER_SCRIPT_HEADER = `// ==UserScript==
 // @name            RedeemHelper
-// @namespace       https://github.com/HCLonely/RedeemHelper
-// @author          HCLonely
-// @description     统一的游戏 Key 提取与领取辅助脚本，聚合了 Steam / IndieGala / itch.io。
-// @description:en  Unified helper for extracting and redeeming game keys.
+// @namespace       https://github.com/MonolithOrchids/RedeemHelper
+// @author          HCLonely (English fork by MonolithOrchids)
+// @description     Unified game key extraction and redemption helper for Steam, IndieGala, itch.io, and GOG.
 // @version         4.1.0
-// @supportURL      https://github.com/HCLonely/RedeemHelper/issues
-// @homepageURL     https://github.com/HCLonely/RedeemHelper
-// @updateURL       https://github.com/HCLonely/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
-// @downloadURL     https://github.com/HCLonely/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
-// @icon            https://github.com/HCLonely/RedeemHelper/blob/main/icon.ico?raw=true
+// @supportURL      https://github.com/MonolithOrchids/RedeemHelper/issues
+// @homepageURL     https://github.com/MonolithOrchids/RedeemHelper
+// @updateURL       https://github.com/MonolithOrchids/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
+// @downloadURL     https://github.com/MonolithOrchids/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
+// @icon            https://github.com/MonolithOrchids/RedeemHelper/blob/main/icon.ico?raw=true
 // @tag             games
 
 // @match           *://*/*

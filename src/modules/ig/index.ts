@@ -49,7 +49,7 @@ function addButtons(): void {
     button.className = IG_BUTTON_CLASS;
     button.dataset.targetUrl = href;
     setInlineAction(button, addToLibraryAction);
-    button.textContent = '入库';
+    button.textContent = 'Add to Library';
 
     link.after(button);
   }
@@ -89,14 +89,14 @@ export async function runIGBatch(): Promise<void> {
 
   if (failedLinks.length === 0) {
     void showModal({
-      title: '全部任务完成！',
+      title: 'All tasks completed!',
       icon: 'success'
     });
     return;
   }
 
   void showModal({
-    titleText: '以下任务未完成！',
+    titleText: 'Some tasks failed:',
     icon: 'warning',
     text: failedLinks.join('\n')
   });

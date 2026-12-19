@@ -89,7 +89,7 @@ function requestFailure(url: string, message: string, response: RequestResult<un
 }
 
 async function checkOwnedAndRedeem(url: string, reporter?: ItchReporter): Promise<ItchRedeemResult> {
-  reportItch(reporter, '正在检测游戏是否拥有...', 'info', url);
+  reportItch(reporter, 'Checking if game is already owned...', 'info', url);
 
   const response = await request<string>({
     url,
@@ -98,17 +98,17 @@ async function checkOwnedAndRedeem(url: string, reporter?: ItchReporter): Promis
 
   if (response.status === 404) {
     if (response.text?.includes('You do not have access to this page')) {
-      return requestFailure(url, "无权访问此页面，可能已被作者修改为页面不可见！", response, reporter);
+      return requestFailure(url, 'Access denied. The creator may have made this page private!', response, reporter);
     }
-    return requestFailure(url, "游戏页面不存在！", response, reporter);
+    return requestFailure(url, 'Game page not found!', response, reporter);
   }
 
   if (!response.ok || !response.text) {
-    return requestFailure(url, '游戏页面请求失败！', response, reporter);
+    return requestFailure(url, 'Failed to load game page!', response, reporter);
   }
 
   if (isOwnedPageText(response.text)) {
-    reportItch(reporter, '游戏已拥有！', 'success', url);
+    reportItch(reporter, 'Game already owned!', 'success', url);
     return { url, status: 'owned' };
   }
 
@@ -117,7 +117,7 @@ async function checkOwnedAndRedeem(url: string, reporter?: ItchReporter): Promis
 
 async function purchase(url: string, reporter?: ItchReporter): Promise<ItchRedeemResult> {
   try {
-    reportItch(reporter, '正在加载购买页面...', 'info', url);
+    reportItch(reporter, 'Loading purchase page...', 'info', url);
     const purchaseUrl = url.includes('/purchase') ? url : `${url}/purchase`;
     const response = await request<string>({
       url: purchaseUrl,
@@ -126,15 +126,15 @@ async function purchase(url: string, reporter?: ItchReporter): Promise<ItchRedee
 
     if (!response.ok || !response.text) {
       if (response.status === 404) {
-        reportItch(reporter, '当前游戏不可购买/领取！', 'warning', url);
+        reportItch(reporter, 'This game cannot be purchased or claimed!', 'warning', url);
         return { url, status: 'cannot' };
       }
-      return requestFailure(url, '购买页面请求失败！', response, reporter);
+      return requestFailure(url, 'Failed to load purchase page!', response, reporter);
     }
 
     const document = parseHtml(response.text);
     if (!isFreePurchasePage(document)) {
-      reportItch(reporter, '价格不为 0，可能活动已结束！', 'warning', url);
+      reportItch(reporter, 'Price is not $0; the promotion may have ended!', 'warning', url);
       return { url, status: 'expired' };
     }
 
@@ -142,20 +142,20 @@ async function purchase(url: string, reporter?: ItchReporter): Promise<ItchRedee
     const rewardId = inputValue(document, '[name="reward_id"]');
 
     if (!csrfToken) {
-      reportItch(reporter, '获取 csrf_token 失败！', 'error', url);
+      reportItch(reporter, 'Failed to get csrf_token!', 'error', url);
       return { url, status: 'failed', message: 'Missing csrf_token' };
     }
 
     return download(purchaseUrl.replace(/\/purchase.*/, ''), csrfToken, rewardId, reporter);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    reportItch(reporter, '领取请求失败！', 'error', `${url}: ${message}`);
+    reportItch(reporter, 'Claim request failed!', 'error', `${url}: ${message}`);
     return { url, status: 'failed', message };
   }
 }
 
 async function download(url: string, csrfToken: string, rewardId: string | undefined, reporter?: ItchReporter): Promise<ItchRedeemResult> {
-  reportItch(reporter, '正在请求下载页面...', 'info', url);
+  reportItch(reporter, 'Requesting download page...', 'info', url);
 
   const body = new URLSearchParams({ csrf_token: csrfToken });
   if (rewardId) body.set('reward_id', rewardId);
@@ -177,7 +177,7 @@ async function download(url: string, csrfToken: string, rewardId: string | undef
   const errorMessage = response.data?.errors?.filter((error): error is string => typeof error === 'string').join('\n');
   if (errorMessage) {
     if (errorMessage === 'you must buy this game to download') {
-      const message = '当前游戏需购买！';
+      const message = 'This game requires purchase!';
       reportItch(reporter, message, 'error', url);
       return { url, status: 'failed', message };
     }
@@ -186,13 +186,13 @@ async function download(url: string, csrfToken: string, rewardId: string | undef
     return { url, status: 'failed', message: errorMessage };
   }
 
-  return requestFailure(url, '下载地址请求失败！', response, reporter);
+  return requestFailure(url, 'Failed to request download URL!', response, reporter);
 }
 
 function downloadHeaders(url: URL, referer: string): Record<string, string> {
   return {
     Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9',
-    'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
     DNT: '1',
     Host: url.hostname,
     Referer: referer,
@@ -201,7 +201,7 @@ function downloadHeaders(url: URL, referer: string): Record<string, string> {
 }
 
 async function loadDownload(downloadUrl: string, referer: string, reporter?: ItchReporter): Promise<ItchRedeemResult> {
-  reportItch(reporter, '正在加载下载页面...', 'info', referer);
+  reportItch(reporter, 'Loading download page...', 'info', referer);
   const url = new URL(downloadUrl);
   const response = await request<string>({
     url: url.href,
@@ -210,7 +210,7 @@ async function loadDownload(downloadUrl: string, referer: string, reporter?: Itc
   });
 
   if (!response.ok || !response.text) {
-    return requestFailure(referer, '下载页面请求失败！', response, reporter);
+    return requestFailure(referer, 'Failed to load download page!', response, reporter);
   }
 
   const document = parseHtml(response.text);
@@ -220,7 +220,7 @@ async function loadDownload(downloadUrl: string, referer: string, reporter?: Itc
     || claimButton?.closest('form') as HTMLFormElement | null;
 
   if (isLinkedDownloadPage(document)) {
-    reportItch(reporter, '领取成功！', 'success', referer);
+    reportItch(reporter, 'Claimed successfully!', 'success', referer);
     return { url: referer, status: 'claimed' };
   } else if (claimForm) {
     const action = claimForm.getAttribute('action');
@@ -228,20 +228,20 @@ async function loadDownload(downloadUrl: string, referer: string, reporter?: Itc
     if (action && csrfToken) {
       return claimGame(new URL(action, url.href).href, csrfToken, url.href, referer, reporter);
     } else {
-      reportItch(reporter, '获取领取表单失败！', 'error', referer);
+      reportItch(reporter, 'Failed to parse claim form!', 'error', referer);
       return { url: referer, status: 'failed', message: 'Invalid claim form' };
     }
   } else if (response.response?.finalUrl?.includes('/register')) {
-    reportItch(reporter, '领取失败，请先登录！', 'error', referer);
+    reportItch(reporter, 'Claim failed; please log in first!', 'error', referer);
     return { url: referer, status: 'login-required' };
   } else {
-    reportItch(reporter, '领取完成，结果未知！', 'warning', referer);
+    reportItch(reporter, 'Claim finished, but result is unknown!', 'warning', referer);
     return { url: referer, status: 'unknown' };
   }
 }
 
 async function claimGame(action: string, token: string, referer: string, gameUrl: string, reporter?: ItchReporter): Promise<ItchRedeemResult> {
-  reportItch(reporter, '正在领取游戏...', 'info', gameUrl);
+  reportItch(reporter, 'Claiming game...', 'info', gameUrl);
   const url = new URL(action);
   const response = await request<string, string>({
     url: url.href,
@@ -258,15 +258,15 @@ async function claimGame(action: string, token: string, referer: string, gameUrl
   if (response.ok && response.text) {
     const document = parseHtml(response.text);
     const claimed = isLinkedDownloadPage(document);
-    reportItch(reporter, claimed ? '领取成功！' : '领取完成，结果未知！', claimed ? 'success' : 'warning', gameUrl);
+    reportItch(reporter, claimed ? 'Claimed successfully!' : 'Claim finished, but result is unknown!', claimed ? 'success' : 'warning', gameUrl);
     const checker = (window as ClaimCheckWindow).checkItchGame;
     if (typeof checker === 'function') checker();
     return { url: gameUrl, status: claimed ? 'claimed' : 'unknown' };
   } else if (response.response?.finalUrl?.includes('/register')) {
-    reportItch(reporter, '请先登录！', 'error', gameUrl);
+    reportItch(reporter, 'Please log in first!', 'error', gameUrl);
     return { url: gameUrl, status: 'login-required' };
   } else {
-    return requestFailure(gameUrl, '领取请求失败！', response, reporter);
+    return requestFailure(gameUrl, 'Claim request failed!', response, reporter);
   }
 }
 
@@ -295,16 +295,16 @@ export function injectItchPurchaseButton(): void {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'button redeem-itch-purchase';
-  button.title = '仅支持免费游戏';
+  button.title = 'Free games only';
   button.dataset.targetUrl = buyButton.href;
   setInlineAction(button, redeemItchAction);
-  button.textContent = '后台领取';
+  button.textContent = 'Background Claim';
 
   buyButton.after(button);
 }
 
 export async function redeemItchGame(target: string, reporter?: ItchReporter, options: ItchRedeemOptions = {}): Promise<ItchRedeemResult> {
-  reportItch(reporter, '当前游戏/优惠包链接:', 'info', target);
+  reportItch(reporter, 'Current game/bundle link:', 'info', target);
 
   if (BUNDLE_URL_RE.test(target)) {
     await redeemItchBundle(target, reporter);
@@ -313,12 +313,12 @@ export async function redeemItchGame(target: string, reporter?: ItchReporter, op
 
   const url = normalizeGameUrl(target);
   if (!url) {
-    reportItch(reporter, '无效的 itch.io 链接，已跳过', 'warning', target);
+    reportItch(reporter, 'Invalid itch.io link, skipped', 'warning', target);
     return { url: target, status: 'failed', message: 'Invalid itch.io URL' };
   }
 
   if (!options.skipLinkedOwnershipCheck && await isItchOwned(url)) {
-    reportItch(reporter, '游戏已拥有，已跳过！', 'success', url);
+    reportItch(reporter, 'Game already owned, skipped!', 'success', url);
     return { url, status: 'owned' };
   }
 

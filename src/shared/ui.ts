@@ -354,10 +354,10 @@ function renderModal(options: SwalOptions): void {
     ? opts.buttons
     : opts.showCancelButton
       ? {
-          confirm: opts.confirmButtonText || '确定',
-          cancel: opts.cancelButtonText || '取消',
+          confirm: opts.confirmButtonText || 'OK',
+          cancel: opts.cancelButtonText || 'Cancel',
         }
-      : { confirm: '确定' };
+      : { confirm: 'OK' };
 
   Object.entries(buttons).forEach(([key, config]) => {
     const button = document.createElement('button');

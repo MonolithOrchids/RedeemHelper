@@ -1,15 +1,14 @@
 // ==UserScript==
 // @name            RedeemHelper
-// @namespace       https://github.com/HCLonely/RedeemHelper
-// @author          HCLonely
-// @description     统一的游戏 Key 提取与领取辅助脚本，聚合了 Steam / IndieGala / itch.io。
-// @description:en  Unified helper for extracting and redeeming game keys.
+// @namespace       https://github.com/MonolithOrchids/RedeemHelper
+// @author          HCLonely (English fork by MonolithOrchids)
+// @description     Unified game key extraction and redemption helper for Steam, IndieGala, itch.io, and GOG.
 // @version         4.1.6
-// @supportURL      https://github.com/HCLonely/RedeemHelper/issues
-// @homepageURL     https://github.com/HCLonely/RedeemHelper
-// @updateURL       https://github.com/HCLonely/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
-// @downloadURL     https://github.com/HCLonely/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
-// @icon            https://github.com/HCLonely/RedeemHelper/blob/main/icon.ico?raw=true
+// @supportURL      https://github.com/MonolithOrchids/RedeemHelper/issues
+// @homepageURL     https://github.com/MonolithOrchids/RedeemHelper
+// @updateURL       https://github.com/MonolithOrchids/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
+// @downloadURL     https://github.com/MonolithOrchids/RedeemHelper/blob/main/RedeemHelper.user.js?raw=true
+// @icon            https://github.com/MonolithOrchids/RedeemHelper/blob/main/icon.ico?raw=true
 // @tag             games
 
 // @match           *://*/*
@@ -405,9 +404,9 @@
     activeModal.closeOnClickOutside = opts.closeOnClickOutside !== false;
     actionsEl.replaceChildren();
     const buttons = opts.buttons && Object.keys(opts.buttons).length ? opts.buttons : opts.showCancelButton ? {
-      confirm: opts.confirmButtonText || "确定",
-      cancel: opts.cancelButtonText || "取消"
-    } : { confirm: "确定" };
+      confirm: opts.confirmButtonText || "OK",
+      cancel: opts.cancelButtonText || "Cancel"
+    } : { confirm: "OK" };
     Object.entries(buttons).forEach(([key, config]) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -538,7 +537,7 @@
       button.type = "button";
       button.className = `rh-claim-button ${GOG_BUTTON_CLASS}`;
       setInlineAction(button, claimGOGAction);
-      button.textContent = "领取";
+      button.textContent = "Claim";
       link.after(button);
     }
   }
@@ -548,7 +547,7 @@
   }
   async function claimGOGGiveaway(url) {
     void showModal({
-      title: "正在领取GOG...",
+      title: "Claiming GOG giveaway...",
       text: "",
       icon: "info"
     });
@@ -566,15 +565,15 @@
     });
     if (response.status === 201 || response.status === 409 && response.data?.message === "Already claimed") {
       updateOrShowModal({
-        title: "领取成功！",
+        title: "Claimed successfully!",
         text: "",
         icon: "success"
       });
       return true;
     }
     updateOrShowModal({
-      title: "领取失败！",
-      text: response.data?.message || `状态码: ${response.status}`,
+      title: "Claim failed!",
+      text: response.data?.message || `Status code: ${response.status}`,
       icon: "error"
     });
     return false;
@@ -597,13 +596,13 @@
     }
     if (failedLinks.length === 0) {
       void showModal({
-        title: "全部领取完成！",
+        title: "All giveaways claimed!",
         icon: "success"
       });
       return;
     }
     void showModal({
-      title: "以下任务未完成！",
+      title: "Some items failed to claim:",
       icon: "warning",
       text: failedLinks.join("\n")
     });
@@ -651,11 +650,11 @@
   }
   async function promptLogin() {
     const result = await showModal({
-      title: "请先登录！",
+      title: "Please log in first!",
       icon: "error",
       showCancelButton: true,
-      confirmButtonText: "登录",
-      cancelButtonText: "关闭"
+      confirmButtonText: "Log In",
+      cancelButtonText: "Close"
     });
     if (result) {
       window.open("https://www.indiegala.com/login", "_blank");
@@ -664,7 +663,7 @@
   async function addToIndiegalaLibrary(target) {
     const href = target;
     void showModal({
-      title: "正在获取入库链接...",
+      title: "Fetching library link...",
       text: href,
       icon: "info"
     });
@@ -677,7 +676,7 @@
     if (!pageResponse.text) {
       console.error(pageResponse);
       updateModal({
-        title: "获取入库链接失败！",
+        title: "Failed to fetch library link!",
         text: href,
         icon: "error"
       });
@@ -685,7 +684,7 @@
     }
     if (pageResponse.text.includes("loginRedirect")) {
       updateModal({
-        title: "请先登录！",
+        title: "Please log in first!",
         text: "https://www.indiegala.com/login",
         icon: "error"
       });
@@ -695,14 +694,14 @@
     if (!addRequest) {
       console.error(pageResponse);
       updateModal({
-        title: "获取入库Id失败！",
+        title: "Failed to get library ID!",
         text: href,
         icon: "error"
       });
       return null;
     }
     updateModal({
-      title: "正在入库...",
+      title: "Adding to library...",
       text: href,
       icon: "info"
     });
@@ -720,7 +719,7 @@
     });
     if (addResponse.data?.status === "ok") {
       updateModal({
-        title: "入库成功！",
+        title: "Added to library!",
         text: href,
         icon: "success"
       });
@@ -729,7 +728,7 @@
     }
     if (addResponse.data?.status === "added") {
       updateModal({
-        title: "已在库中！",
+        title: "Already in library!",
         text: href,
         icon: "warning"
       });
@@ -741,7 +740,7 @@
     }
     console.error(addResponse);
     updateModal({
-      title: "入库失败！",
+      title: "Failed to add to library!",
       text: href,
       icon: "error"
     });
@@ -787,7 +786,7 @@
       button.className = IG_BUTTON_CLASS;
       button.dataset.targetUrl = href;
       setInlineAction(button, addToLibraryAction);
-      button.textContent = "入库";
+      button.textContent = "Add to Library";
       link.after(button);
     }
   }
@@ -815,13 +814,13 @@
     }
     if (failedLinks.length === 0) {
       void showModal({
-        title: "全部任务完成！",
+        title: "All tasks completed!",
         icon: "success"
       });
       return;
     }
     void showModal({
-      titleText: "以下任务未完成！",
+      titleText: "Some tasks failed:",
       icon: "warning",
       text: failedLinks.join("\n")
     });
@@ -844,16 +843,16 @@
     const input = document.createElement("input");
     input.type = "text";
     input.value = savedCode;
-    input.placeholder = "Itch 联动服务的全局变量名";
+    input.placeholder = "Global variable name of the itch.io linkage service";
     input.autocomplete = "off";
-    input.setAttribute("aria-label", "Itch联动码");
+    input.setAttribute("aria-label", "itch.io Linkage Code");
     const resultPromise = showModal({
-      title: "输入Itch联动码",
-      text: "请输入提供 Itch 联动服务的全局变量名。",
+      title: "Enter itch.io Linkage Code",
+      text: "Enter the global variable name that provides the itch.io linkage service.",
       content: input,
       buttons: {
-        confirm: "保存",
-        cancel: "取消"
+        confirm: "Save",
+        cancel: "Cancel"
       }
     });
     input.focus();
@@ -864,8 +863,8 @@
     GM_setValue(ITCH_LINKAGE_CODE_KEY, linkageCode);
     if (linkageCode && !getItchLinkage()) {
       await showModal({
-        title: "Itch联动码不可用",
-        text: "未找到已连接的 Itch 联动服务，请确认联动码及对应脚本已启用。",
+        title: "itch.io Linkage Code Unavailable",
+        text: "No connected itch.io linkage service was found. Please verify the linkage code and ensure the companion script is enabled.",
         icon: "error"
       });
     }
@@ -1034,29 +1033,29 @@ ${details}` : message);
     return { url, status: "failed", message: details };
   }
   async function checkOwnedAndRedeem(url, reporter) {
-    reportItch(reporter, "正在检测游戏是否拥有...", "info", url);
+    reportItch(reporter, "Checking if game is already owned...", "info", url);
     const response = await request({
       url,
       method: "GET"
     });
     if (response.status === 404) {
       if (response.text?.includes("You do not have access to this page")) {
-        return requestFailure(url, "无权访问此页面，可能已被作者修改为页面不可见！", response, reporter);
+        return requestFailure(url, "Access denied. The creator may have made this page private!", response, reporter);
       }
-      return requestFailure(url, "游戏页面不存在！", response, reporter);
+      return requestFailure(url, "Game page not found!", response, reporter);
     }
     if (!response.ok || !response.text) {
-      return requestFailure(url, "游戏页面请求失败！", response, reporter);
+      return requestFailure(url, "Failed to load game page!", response, reporter);
     }
     if (isOwnedPageText(response.text)) {
-      reportItch(reporter, "游戏已拥有！", "success", url);
+      reportItch(reporter, "Game already owned!", "success", url);
       return { url, status: "owned" };
     }
     return purchase(url, reporter);
   }
   async function purchase(url, reporter) {
     try {
-      reportItch(reporter, "正在加载购买页面...", "info", url);
+      reportItch(reporter, "Loading purchase page...", "info", url);
       const purchaseUrl = url.includes("/purchase") ? url : `${url}/purchase`;
       const response = await request({
         url: purchaseUrl,
@@ -1064,31 +1063,31 @@ ${details}` : message);
       });
       if (!response.ok || !response.text) {
         if (response.status === 404) {
-          reportItch(reporter, "当前游戏不可购买/领取！", "warning", url);
+          reportItch(reporter, "This game cannot be purchased or claimed!", "warning", url);
           return { url, status: "cannot" };
         }
-        return requestFailure(url, "购买页面请求失败！", response, reporter);
+        return requestFailure(url, "Failed to load purchase page!", response, reporter);
       }
       const document2 = parseHtml(response.text);
       if (!isFreePurchasePage(document2)) {
-        reportItch(reporter, "价格不为 0，可能活动已结束！", "warning", url);
+        reportItch(reporter, "Price is not $0; the promotion may have ended!", "warning", url);
         return { url, status: "expired" };
       }
       const csrfToken = inputValue(document2, '[name="csrf_token"]');
       const rewardId = inputValue(document2, '[name="reward_id"]');
       if (!csrfToken) {
-        reportItch(reporter, "获取 csrf_token 失败！", "error", url);
+        reportItch(reporter, "Failed to get csrf_token!", "error", url);
         return { url, status: "failed", message: "Missing csrf_token" };
       }
       return download(purchaseUrl.replace(/\/purchase.*/, ""), csrfToken, rewardId, reporter);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      reportItch(reporter, "领取请求失败！", "error", `${url}: ${message}`);
+      reportItch(reporter, "Claim request failed!", "error", `${url}: ${message}`);
       return { url, status: "failed", message };
     }
   }
   async function download(url, csrfToken, rewardId, reporter) {
-    reportItch(reporter, "正在请求下载页面...", "info", url);
+    reportItch(reporter, "Requesting download page...", "info", url);
     const body = new URLSearchParams({ csrf_token: csrfToken });
     if (rewardId) body.set("reward_id", rewardId);
     const response = await request({
@@ -1106,19 +1105,19 @@ ${details}` : message);
     const errorMessage = response.data?.errors?.filter((error) => typeof error === "string").join("\n");
     if (errorMessage) {
       if (errorMessage === "you must buy this game to download") {
-        const message = "当前游戏需购买！";
+        const message = "This game requires purchase!";
         reportItch(reporter, message, "error", url);
         return { url, status: "failed", message };
       }
       reportItch(reporter, errorMessage, "error", url);
       return { url, status: "failed", message: errorMessage };
     }
-    return requestFailure(url, "下载地址请求失败！", response, reporter);
+    return requestFailure(url, "Failed to request download URL!", response, reporter);
   }
   function downloadHeaders(url, referer) {
     return {
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9",
-      "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
       DNT: "1",
       Host: url.hostname,
       Referer: referer,
@@ -1126,7 +1125,7 @@ ${details}` : message);
     };
   }
   async function loadDownload(downloadUrl, referer, reporter) {
-    reportItch(reporter, "正在加载下载页面...", "info", referer);
+    reportItch(reporter, "Loading download page...", "info", referer);
     const url = new URL(downloadUrl);
     const response = await request({
       url: url.href,
@@ -1134,13 +1133,13 @@ ${details}` : message);
       headers: downloadHeaders(url, referer)
     });
     if (!response.ok || !response.text) {
-      return requestFailure(referer, "下载页面请求失败！", response, reporter);
+      return requestFailure(referer, "Failed to load download page!", response, reporter);
     }
     const document2 = parseHtml(response.text);
     const claimButton = Array.from(document2.querySelectorAll("button.button")).find((button) => /link|claim|链接/i.test(button.textContent || ""));
     const claimForm = document2.querySelector('form[action*="claim-key"]') || claimButton?.closest("form");
     if (isLinkedDownloadPage(document2)) {
-      reportItch(reporter, "领取成功！", "success", referer);
+      reportItch(reporter, "Claimed successfully!", "success", referer);
       return { url: referer, status: "claimed" };
     } else if (claimForm) {
       const action = claimForm.getAttribute("action");
@@ -1148,19 +1147,19 @@ ${details}` : message);
       if (action && csrfToken) {
         return claimGame(new URL(action, url.href).href, csrfToken, url.href, referer, reporter);
       } else {
-        reportItch(reporter, "获取领取表单失败！", "error", referer);
+        reportItch(reporter, "Failed to parse claim form!", "error", referer);
         return { url: referer, status: "failed", message: "Invalid claim form" };
       }
     } else if (response.response?.finalUrl?.includes("/register")) {
-      reportItch(reporter, "领取失败，请先登录！", "error", referer);
+      reportItch(reporter, "Claim failed; please log in first!", "error", referer);
       return { url: referer, status: "login-required" };
     } else {
-      reportItch(reporter, "领取完成，结果未知！", "warning", referer);
+      reportItch(reporter, "Claim finished, but result is unknown!", "warning", referer);
       return { url: referer, status: "unknown" };
     }
   }
   async function claimGame(action, token, referer, gameUrl, reporter) {
-    reportItch(reporter, "正在领取游戏...", "info", gameUrl);
+    reportItch(reporter, "Claiming game...", "info", gameUrl);
     const url = new URL(action);
     const response = await request({
       url: url.href,
@@ -1176,15 +1175,15 @@ ${details}` : message);
     if (response.ok && response.text) {
       const document2 = parseHtml(response.text);
       const claimed = isLinkedDownloadPage(document2);
-      reportItch(reporter, claimed ? "领取成功！" : "领取完成，结果未知！", claimed ? "success" : "warning", gameUrl);
+      reportItch(reporter, claimed ? "Claimed successfully!" : "Claim finished, but result is unknown!", claimed ? "success" : "warning", gameUrl);
       const checker = window.checkItchGame;
       if (typeof checker === "function") checker();
       return { url: gameUrl, status: claimed ? "claimed" : "unknown" };
     } else if (response.response?.finalUrl?.includes("/register")) {
-      reportItch(reporter, "请先登录！", "error", gameUrl);
+      reportItch(reporter, "Please log in first!", "error", gameUrl);
       return { url: gameUrl, status: "login-required" };
     } else {
-      return requestFailure(gameUrl, "领取请求失败！", response, reporter);
+      return requestFailure(gameUrl, "Claim request failed!", response, reporter);
     }
   }
   function handleItchDownloadPage() {
@@ -1207,25 +1206,25 @@ ${details}` : message);
     const button = document.createElement("button");
     button.type = "button";
     button.className = "button redeem-itch-purchase";
-    button.title = "仅支持免费游戏";
+    button.title = "Free games only";
     button.dataset.targetUrl = buyButton.href;
     setInlineAction(button, redeemItchAction);
-    button.textContent = "后台领取";
+    button.textContent = "Background Claim";
     buyButton.after(button);
   }
   async function redeemItchGame(target, reporter, options = {}) {
-    reportItch(reporter, "当前游戏/优惠包链接:", "info", target);
+    reportItch(reporter, "Current game/bundle link:", "info", target);
     if (BUNDLE_URL_RE.test(target)) {
       await redeemItchBundle(target, reporter);
       return { url: target, status: "unknown", message: "Bundle processed" };
     }
     const url = normalizeGameUrl(target);
     if (!url) {
-      reportItch(reporter, "无效的 itch.io 链接，已跳过", "warning", target);
+      reportItch(reporter, "Invalid itch.io link, skipped", "warning", target);
       return { url: target, status: "failed", message: "Invalid itch.io URL" };
     }
     if (!options.skipLinkedOwnershipCheck && await isItchOwned(url)) {
-      reportItch(reporter, "游戏已拥有，已跳过！", "success", url);
+      reportItch(reporter, "Game already owned, skipped!", "success", url);
       return { url, status: "owned" };
     }
     const result = await checkOwnedAndRedeem(url, reporter);
@@ -1241,17 +1240,17 @@ ${details}` : message);
     return [...new Set(games)];
   }
   async function getItchBundleGames(url, reporter) {
-    reportItch(reporter, "正在获取优惠包信息...", "info", url);
+    reportItch(reporter, "Fetching bundle info...", "info", url);
     const response = await request({
       url,
       method: "GET"
     });
     if (!response.ok || !response.text) {
-      reportItch(reporter, "优惠包请求失败！", "error", `${url} (${response.status} ${response.statusText})`);
+      reportItch(reporter, "Failed to fetch bundle!", "error", `${url} (${response.status} ${response.statusText})`);
       return [];
     }
     if (response.text.includes("not_active_notification")) {
-      reportItch(reporter, "优惠包活动已结束！", "warning", url);
+      reportItch(reporter, "Bundle promotion has ended!", "warning", url);
       return [];
     }
     return parseBundleGames(response.text, url);
@@ -1277,7 +1276,7 @@ ${details}` : message);
     const originalTotal = games.length;
     const unownedGames = await removeOwnedItchGames(games);
     if (unownedGames.length === 0) {
-      reportItch(void 0, "所有游戏都已拥有！", "success");
+      reportItch(void 0, "All games are already owned!", "success");
       return;
     }
     let completed = 0;
@@ -1322,7 +1321,7 @@ ${details}` : message);
     const bundleCache = /* @__PURE__ */ new Map();
     try {
       for (const href of [...new Set(hrefs)]) {
-        reportItch(reporter, "正在处理游戏/优惠包链接", "info", href);
+        reportItch(reporter, "Processing game/bundle link", "info", href);
         if (BUNDLE_LINK_RE.test(href)) {
           let bundleGames = bundleCache.get(href);
           if (!bundleGames) {
@@ -1362,7 +1361,7 @@ ${details}` : message);
       onProgress?.(item, completed, unownedGames.length);
       if (originalTotal > 50 && completed % 30 === 0) await updateItchLinkage();
       if (item.status === "login-required") {
-        reportItch(reporter, "检测到 itch.io 未登录，已终止剩余领取任务", "error", game);
+        reportItch(reporter, "Detected itch.io is not logged in; stopping remaining claims", "error", game);
         break;
       }
     }
@@ -1370,11 +1369,11 @@ ${details}` : message);
     return result;
   }
   async function extractAndRedeemItchLinks() {
-    reportItch(void 0, "正在提取链接，请稍候...");
+    reportItch(void 0, "Extracting links, please wait...");
     const links = Array.from(document.querySelectorAll('a[href*="itch.io"]')).filter((link) => !link.classList.contains("itch-io-game-link-owned")).map((link) => link.dataset.itchHref || link.href).map((href) => normalizeItchHref(href)).filter((href) => Boolean(href));
     const queue = await prepareItchRedeemQueue(links);
     await redeemItchQueue(queue);
-    reportItch(void 0, "全部领取完成！", "success");
+    reportItch(void 0, "All claims completed!", "success");
   }
 
   // src/modules/itch/itchFreeListSite.json
@@ -1442,7 +1441,7 @@ ${details}` : message);
   }
   function formatTime(timestamp) {
     if (!timestamp) return "—";
-    return new Date(timestamp).toLocaleString("zh-CN", { hour12: false });
+    return new Date(timestamp).toLocaleString(void 0, { hour12: false });
   }
   function createHeartbeatWorker(onTick) {
     try {
@@ -1457,7 +1456,7 @@ ${details}` : message);
     }
   }
   var CONSOLE_CSS = `
-  :host{all:initial;display:block;min-height:100vh;color-scheme:light;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#172033}
+  :host{all:initial;display:block;min-height:100vh;color-scheme:light;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#172033}
   *{box-sizing:border-box}
   button,input{font:inherit}
   .app{min-height:100vh;background:#f3f6fb;padding:24px}
@@ -1491,25 +1490,25 @@ ${details}` : message);
     shadow.innerHTML = `
     <style>${CONSOLE_CSS}</style>
     <main class="app"><div class="shell">
-      <header class="header"><div><h1>itch.io 自动领取控制台</h1><div class="subtitle">并发采集免费列表，顺序领取 itch.io 游戏</div></div><div class="status"><i class="dot"></i><span data-status>未启动</span></div></header>
+      <header class="header"><div><h1>itch.io Auto-Claim Console</h1><div class="subtitle">Concurrently fetch free game lists and sequentially claim itch.io games</div></div><div class="status"><i class="dot"></i><span data-status>Not Started</span></div></header>
       <div class="grid">
-        <section class="card"><h2 class="card-title">参数配置</h2>
-          <div class="field"><span class="label">站点（可多选）</span><div class="sites" data-sites></div></div>
-          <label class="field"><span class="label">循环间隔</span><span class="interval-row"><input class="interval" data-interval type="number" min="0.1" step="0.1"><span>小时</span></span></label>
-          <div class="field"><div class="switch-row"><span class="label" style="margin:0">页面保活</span><label class="switch"><input data-keepalive type="checkbox"><span class="slider"></span></label></div><div class="hint">使用屏幕唤醒锁、Worker 心跳和恢复补跑尽可能避免休眠；浏览器关闭、系统休眠或强制丢弃标签页时无法保证运行。</div><div class="browser-tip">建议同时打开浏览器的“设置 → 性能”，在“始终保持这些网站处于活动状态”或“永不让这些站点进入休眠”中添加当前站点：<code data-current-site></code><button class="copy-site" data-copy-site>复制站点</button></div></div>
-          <div class="actions"><button class="btn primary" data-start>启动自动领取</button><button class="btn secondary" data-run-once>立即执行一次</button></div>
-          <div class="keepalive"><span>Wake Lock</span><span data-wake>未启用</span><span>Worker 心跳</span><span data-heartbeat>未启动</span><span>页面状态</span><span data-visibility>前台</span><span>最近心跳</span><span data-heartbeat-time>—</span><span>临时资源</span><span data-resource>已清理</span></div>
+        <section class="card"><h2 class="card-title">Settings</h2>
+          <div class="field"><span class="label">Source Sites (multi-select)</span><div class="sites" data-sites></div></div>
+          <label class="field"><span class="label">Cycle Interval</span><span class="interval-row"><input class="interval" data-interval type="number" min="0.1" step="0.1"><span>hours</span></span></label>
+          <div class="field"><div class="switch-row"><span class="label" style="margin:0">Page Keep-Alive</span><label class="switch"><input data-keepalive type="checkbox"><span class="slider"></span></label></div><div class="hint">Uses Screen Wake Lock, a Worker heartbeat, and catch-up runs to avoid sleep; cannot guarantee execution if the browser closes, the system sleeps, or the tab is discarded.</div><div class="browser-tip">Tip: Open browser "Settings → Performance" and add this site to "Always keep these sites active" (or "Never put these sites to sleep"): <code data-current-site></code><button class="copy-site" data-copy-site>Copy Site</button></div></div>
+          <div class="actions"><button class="btn primary" data-start>Start Auto-Claim</button><button class="btn secondary" data-run-once>Run Once Now</button></div>
+          <div class="keepalive"><span>Wake Lock</span><span data-wake>Disabled</span><span>Worker Heartbeat</span><span data-heartbeat>Not Started</span><span>Page State</span><span data-visibility>Foreground</span><span>Last Heartbeat</span><span data-heartbeat-time>—</span><span>Temp Resources</span><span data-resource>Cleared</span></div>
         </section>
-        <section class="card"><div class="log-head"><h2 class="card-title" style="margin:0">运行统计</h2><span data-log-count>日志 0 / ${MAX_LOG_ENTRIES}</span></div>
-          <div class="times"><span>上次执行：<b data-last-run>—</b></span><span>下次执行：<b data-next-run>—</b></span></div>
+        <section class="card"><div class="log-head"><h2 class="card-title" style="margin:0">Run Statistics</h2><span data-log-count>Logs 0 / ${MAX_LOG_ENTRIES}</span></div>
+          <div class="times"><span>Last run: <b data-last-run>—</b></span><span>Next run: <b data-next-run>—</b></span></div>
           <div class="stats">
-            <div class="stat"><b data-stat="cycles">0</b><span>运行轮次</span></div><div class="stat"><b data-stat="sources">0/0</b><span>来源成功/失败</span></div>
-            <div class="stat"><b data-stat="rawLinks">0</b><span>原始链接</span></div><div class="stat"><b data-stat="uniqueLinks">0</b><span>去重后</span></div>
-            <div class="stat"><b data-stat="pending">0</b><span>本轮待入库（去除已拥有，需配合<a href="https://github.com/HCLonely/Game-library-check" target="_blank">游戏库检测脚本</a>）</span></div>
-            <div class="stat"><b data-stat="claimed">0</b><span>新领取</span></div><div class="stat"><b data-stat="owned">0</b><span>已拥有</span></div>
-            <div class="stat"><b data-stat="expired">0</b><span>已失效</span></div><div class="stat"><b data-stat="failed">0</b><span>失败/需登录/未知</span></div>
+            <div class="stat"><b data-stat="cycles">0</b><span>Cycles</span></div><div class="stat"><b data-stat="sources">0/0</b><span>Sources OK/Failed</span></div>
+            <div class="stat"><b data-stat="rawLinks">0</b><span>Raw Links</span></div><div class="stat"><b data-stat="uniqueLinks">0</b><span>Deduplicated</span></div>
+            <div class="stat"><b data-stat="pending">0</b><span>Pending This Cycle (unowned only; requires <a href="https://github.com/HCLonely/Game-library-check" target="_blank">Game-Library-check</a>)</span></div>
+            <div class="stat"><b data-stat="claimed">0</b><span>Newly Claimed</span></div><div class="stat"><b data-stat="owned">0</b><span>Already Owned</span></div>
+            <div class="stat"><b data-stat="expired">0</b><span>Expired</span></div><div class="stat"><b data-stat="failed">0</b><span>Failed/Login/Unknown</span></div>
           </div>
-          <div class="log-head"><h2 class="card-title" style="margin:0">详细日志</h2><div class="log-actions"><button class="mini" data-clear>清空日志</button><button class="mini" data-copy>复制日志</button></div></div>
+          <div class="log-head"><h2 class="card-title" style="margin:0">Detailed Logs</h2><div class="log-actions"><button class="mini" data-clear>Clear Logs</button><button class="mini" data-copy>Copy Logs</button></div></div>
           <div class="logs" data-logs></div>
         </section>
       </div>
@@ -1519,7 +1518,7 @@ ${details}` : message);
     document.body.removeAttribute("style");
     document.body.style.margin = "0";
     document.body.style.minWidth = "320px";
-    document.title = "itch.io 自动领取控制台";
+    document.title = "itch.io Auto-Claim Console";
     const config = loadConfig();
     let runtime = loadRuntime();
     const stats = { ...EMPTY_STATS };
@@ -1543,7 +1542,7 @@ ${details}` : message);
       get(".dot").className = `dot${active ? " running" : ""}${error ? " error" : ""}`;
     };
     const updateRuntimeUi = () => {
-      startEl.textContent = runtime.running ? "停止自动领取" : "启动自动领取";
+      startEl.textContent = runtime.running ? "Stop Auto-Claim" : "Start Auto-Claim";
       startEl.classList.toggle("stop", runtime.running);
       setText("[data-last-run]", formatTime(runtime.lastRunAt));
       setText("[data-next-run]", formatTime(runtime.nextRunAt));
@@ -1563,55 +1562,55 @@ ${details}` : message);
       logEntries.push(entry);
       const row = document.createElement("div");
       row.className = `log ${entry.level}`;
-      const time = new Date(entry.timestamp).toLocaleTimeString("zh-CN", { hour12: false });
+      const time = new Date(entry.timestamp).toLocaleTimeString(void 0, { hour12: false });
       row.textContent = `${time}  ${entry.level.toUpperCase().padEnd(7)} ${entry.message}${entry.details ? `  ${entry.details}` : ""}`;
       logsEl.append(row);
       while (logEntries.length > MAX_LOG_ENTRIES) logEntries.shift();
       while (logsEl.childElementCount > MAX_LOG_ENTRIES) logsEl.firstElementChild?.remove();
-      setText("[data-log-count]", `日志 ${logEntries.length} / ${MAX_LOG_ENTRIES}`);
+      setText("[data-log-count]", `Logs ${logEntries.length} / ${MAX_LOG_ENTRIES}`);
       logsEl.scrollTop = logsEl.scrollHeight;
     };
     const persistConfig = () => saveConfig(config);
-    const refreshVisibility = () => setText("[data-visibility]", document.hidden ? "后台" : "前台");
+    const refreshVisibility = () => setText("[data-visibility]", document.hidden ? "Background" : "Foreground");
     const requestWakeLock = async () => {
       if (!config.keepAlive || document.hidden || wakeLock && !wakeLock.released) return;
       try {
         const wakeApi = navigator.wakeLock;
         if (!wakeApi) {
-          setText("[data-wake]", "浏览器不支持");
+          setText("[data-wake]", "Unsupported");
           return;
         }
         wakeLock = await wakeApi.request("screen");
-        setText("[data-wake]", "已生效");
-        wakeLock.addEventListener("release", () => setText("[data-wake]", "已释放"), { once: true });
+        setText("[data-wake]", "Active");
+        wakeLock.addEventListener("release", () => setText("[data-wake]", "Released"), { once: true });
       } catch {
-        setText("[data-wake]", "申请失败");
+        setText("[data-wake]", "Request Failed");
       }
     };
     const releaseWakeLock = async () => {
       const current = wakeLock;
       wakeLock = null;
       if (current && !current.released) await current.release().catch(() => void 0);
-      setText("[data-wake]", config.keepAlive ? "已释放" : "未启用");
+      setText("[data-wake]", config.keepAlive ? "Released" : "Disabled");
     };
     const keepaliveRequest = async () => {
       if (!runtime.running || !config.keepAlive || !config.sites.length) return;
       if (Date.now() - lastKeepaliveRequestAt < KEEPALIVE_REQUEST_INTERVAL_MS) return;
       lastKeepaliveRequestAt = Date.now();
       const response = await request({ url: config.sites[0], method: "HEAD", timeout: 15e3 });
-      if (!response.ok) reporter({ timestamp: Date.now(), level: "warning", message: "保活请求未成功", details: `${response.status} ${response.statusText}` });
+      if (!response.ok) reporter({ timestamp: Date.now(), level: "warning", message: "Keep-alive request failed", details: `${response.status} ${response.statusText}` });
     };
     const runCycle = async (scheduled) => {
       if (cycleActive || !config.sites.length) {
-        if (!config.sites.length) reporter({ timestamp: Date.now(), level: "warning", message: "请至少选择一个来源站点" });
+        if (!config.sites.length) reporter({ timestamp: Date.now(), level: "warning", message: "Please select at least one source site" });
         return;
       }
       cycleActive = true;
       runOnceEl.disabled = true;
       startEl.disabled = scheduled;
-      setText("[data-resource]", "使用中");
-      updateStatus("正在采集来源站点", true);
-      reporter({ timestamp: Date.now(), level: "info", message: `开始第 ${stats.cycles + 1} 轮自动领取` });
+      setText("[data-resource]", "In Use");
+      updateStatus("Fetching source sites", true);
+      reporter({ timestamp: Date.now(), level: "info", message: `Starting auto-claim cycle #${stats.cycles + 1}` });
       let allLinks = [];
       let queue = [];
       let terminatedForLogin = false;
@@ -1622,36 +1621,36 @@ ${details}` : message);
           if (!response.ok || !response.text) {
             stats.sourceFailed += 1;
             updateStats();
-            reporter({ timestamp: Date.now(), level: "error", message: "来源站点请求失败", details: `${site} (${response.status} ${response.statusText})` });
+            reporter({ timestamp: Date.now(), level: "error", message: "Failed to fetch source site", details: `${site} (${response.status} ${response.statusText})` });
             return [];
           }
           const links = extractItchHrefs(response.text, site);
           stats.sourceSucceeded += 1;
           stats.rawLinks += links.length;
           updateStats();
-          reporter({ timestamp: Date.now(), level: "success", message: `来源获取成功，发现 ${links.length} 条链接`, details: site });
+          reporter({ timestamp: Date.now(), level: "success", message: `Source fetched successfully; found ${links.length} links`, details: site });
           return links;
         }));
         allLinks = sourceResults.flat();
-        updateStatus("正在处理链接", true);
+        updateStatus("Processing links", true);
         queue = await prepareItchRedeemQueue(allLinks, reporter);
         stats.uniqueLinks += queue.length;
         updateStats();
-        reporter({ timestamp: Date.now(), level: "info", message: `链接处理完成：来源链接 ${allLinks.length}，入库队列 ${queue.length}` });
-        updateStatus("正在顺序领取", true);
+        reporter({ timestamp: Date.now(), level: "info", message: `Links processed: ${allLinks.length} source links, ${queue.length} queued` });
+        updateStatus("Claiming sequentially", true);
         const batch = await redeemItchQueue(queue, reporter, (item, completed, total) => {
           stats.total += 1;
           if (item.status === "login-required") stats.loginRequired += 1;
           else stats[item.status] += 1;
           updateStats();
-          updateStatus(`正在顺序领取 ${completed}/${total}`, true);
+          updateStatus(`Claiming sequentially ${completed}/${total}`, true);
         }, (remaining, removedOwned) => {
           stats.pending = remaining;
           updateStats();
           reporter({
             timestamp: Date.now(),
             level: "info",
-            message: `联动过滤完成：去除已拥有 ${removedOwned} 个，实际需入库 ${remaining} 个`
+            message: `Linkage filter complete: skipped ${removedOwned} owned, ${remaining} left to claim`
           });
         });
         stats.cycles += 1;
@@ -1663,31 +1662,31 @@ ${details}` : message);
           runtime.nextRunAt = null;
           stopHeartbeat();
           void releaseWakeLock();
-          updateStatus("请先登录，任务已终止", false, true);
+          updateStatus("Login required; stopped", false, true);
         }
         reporter({
           timestamp: Date.now(),
           level: terminatedForLogin ? "error" : "success",
-          message: terminatedForLogin ? `检测到未登录，本轮及后续循环已终止；已处理 ${batch.total}/${queue.length}` : `本轮完成：领取 ${batch.claimed}，已拥有 ${batch.owned}，失败 ${batch.failed + batch.unknown}`
+          message: terminatedForLogin ? `Detected logged-out state; stopped this cycle and future runs (${batch.total}/${queue.length} processed)` : `Cycle complete: ${batch.claimed} claimed, ${batch.owned} owned, ${batch.failed + batch.unknown} failed`
         });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        reporter({ timestamp: Date.now(), level: "error", message: "本轮执行异常", details: message });
-        updateStatus("执行异常", false, true);
+        reporter({ timestamp: Date.now(), level: "error", message: "Cycle execution error", details: message });
+        updateStatus("Execution Error", false, true);
       } finally {
         allLinks.length = 0;
         queue.length = 0;
         cycleActive = false;
         runOnceEl.disabled = false;
         startEl.disabled = false;
-        setText("[data-resource]", "已清理");
+        setText("[data-resource]", "Cleared");
         if (terminatedForLogin) {
-          updateStatus("请先登录，任务已终止", false, true);
+          updateStatus("Login required; stopped", false, true);
         } else if (runtime.running && scheduled) {
           runtime.nextRunAt = Date.now() + config.intervalHours * 60 * 6e4;
-          updateStatus("等待下一轮", true);
+          updateStatus("Waiting for next cycle", true);
         } else if (!runtime.running) {
-          updateStatus("未启动");
+          updateStatus("Not Started");
         }
         saveRuntime(runtime);
         updateRuntimeUi();
@@ -1696,8 +1695,8 @@ ${details}` : message);
     };
     const heartbeat = () => {
       const now = Date.now();
-      setText("[data-heartbeat]", "正常");
-      setText("[data-heartbeat-time]", new Date(now).toLocaleTimeString("zh-CN", { hour12: false }));
+      setText("[data-heartbeat]", "Healthy");
+      setText("[data-heartbeat-time]", new Date(now).toLocaleTimeString(void 0, { hour12: false }));
       if (runtime.running && runtime.nextRunAt && now >= runtime.nextRunAt && !cycleActive) void runCycle(true);
       void keepaliveRequest();
     };
@@ -1705,20 +1704,20 @@ ${details}` : message);
       if (heartbeatWorker) return;
       heartbeatWorker = createHeartbeatWorker(heartbeat);
       if (!heartbeatWorker) {
-        setText("[data-heartbeat]", "Worker 不可用");
+        setText("[data-heartbeat]", "Worker Unavailable");
         return;
       }
-      setText("[data-heartbeat]", "正常");
+      setText("[data-heartbeat]", "Healthy");
     };
     const stopHeartbeat = () => {
       heartbeatWorker?.terminate();
       heartbeatWorker = null;
-      setText("[data-heartbeat]", "未启动");
+      setText("[data-heartbeat]", "Not Started");
       setText("[data-heartbeat-time]", "—");
     };
     const start = (resume) => {
       if (!config.sites.length) {
-        reporter({ timestamp: Date.now(), level: "warning", message: "请至少选择一个来源站点" });
+        reporter({ timestamp: Date.now(), level: "warning", message: "Please select at least one source site" });
         return;
       }
       saveConfig(config);
@@ -1726,7 +1725,7 @@ ${details}` : message);
       startHeartbeat();
       if (config.keepAlive) void requestWakeLock();
       if (resume && runtime.nextRunAt && runtime.nextRunAt > Date.now()) {
-        updateStatus("等待下一轮", true);
+        updateStatus("Waiting for next cycle", true);
       } else {
         runtime.nextRunAt = null;
         void runCycle(true);
@@ -1739,7 +1738,7 @@ ${details}` : message);
       saveRuntime(runtime);
       stopHeartbeat();
       void releaseWakeLock();
-      updateStatus(cycleActive ? "本轮结束后停止" : "已停止");
+      updateStatus(cycleActive ? "Stopping after current cycle" : "Stopped");
       updateRuntimeUi();
     };
     itchFreeListSite_default.forEach((site) => {
@@ -1783,18 +1782,18 @@ ${details}` : message);
     get("[data-clear]").addEventListener("click", () => {
       logEntries.length = 0;
       logsEl.replaceChildren();
-      setText("[data-log-count]", `日志 0 / ${MAX_LOG_ENTRIES}`);
+      setText("[data-log-count]", `Logs 0 / ${MAX_LOG_ENTRIES}`);
     });
     get("[data-copy]").addEventListener("click", () => {
-      const text = logEntries.map((entry) => `${new Date(entry.timestamp).toLocaleString("zh-CN", { hour12: false })} ${entry.level.toUpperCase()} ${entry.message}${entry.details ? ` ${entry.details}` : ""}`).join("\n");
+      const text = logEntries.map((entry) => `${new Date(entry.timestamp).toLocaleString(void 0, { hour12: false })} ${entry.level.toUpperCase()} ${entry.message}${entry.details ? ` ${entry.details}` : ""}`).join("\n");
       GM_setClipboard(text, "text");
     });
     get("[data-copy-site]").addEventListener("click", () => {
       GM_setClipboard(window.location.hostname, "text");
       const button = get("[data-copy-site]");
-      button.textContent = "已复制";
+      button.textContent = "Copied";
       window.setTimeout(() => {
-        button.textContent = "复制站点";
+        button.textContent = "Copy Site";
       }, 1500);
     });
     document.addEventListener("visibilitychange", () => {
@@ -1981,8 +1980,8 @@ ${details}` : message);
   function injectItchActionButtons() {
     injectDraggableButton({
       id: ITCH_EXTRACT_BUTTON_ID,
-      text: "一键领取",
-      title: "点击一键领取，拖拽可移动位置",
+      text: "Claim All",
+      title: "Click to claim all, drag to move",
       positionKey: ITCH_EXTRACT_BUTTON_POSITION_KEY,
       onClick: () => {
         void runItchExtract();
@@ -1990,8 +1989,8 @@ ${details}` : message);
     });
     injectDraggableButton({
       id: ITCH_AUTO_CONSOLE_BUTTON_ID,
-      text: "自动领取控制台",
-      title: "打开自动领取控制台，拖拽可移动位置",
+      text: "Auto-Claim Console",
+      title: "Open Auto-Claim Console, drag to move",
       positionKey: ITCH_AUTO_CONSOLE_BUTTON_POSITION_KEY,
       onClick: () => {
         observer3?.disconnect();
@@ -2005,7 +2004,7 @@ ${details}` : message);
     button.type = "button";
     button.dataset.targetUrl = href;
     setInlineAction(button, redeemItchAction2);
-    button.textContent = "领取";
+    button.textContent = "Claim";
     if (window.location.hostname === "freegames.codes") {
       button.className = "details__buy rh-claim-button";
     } else if (window.location.hostname === "shaigrorb.github.io") {
@@ -2035,7 +2034,7 @@ ${details}` : message);
     button.id = "redeem-itch-io";
     button.className = "button";
     setInlineAction(button, redeemItchBundleAction);
-    button.textContent = "后台领取";
+    button.textContent = "Background Claim";
     const buyRowButton = document.querySelector(".promotion_buy_row .buy_game_btn");
     if (buyRowButton) {
       button.setAttribute("style", "font-size:15px;letter-spacing:0.025em;padding:0 5px;margin:0 5px");
@@ -2057,7 +2056,7 @@ ${details}` : message);
     button.className = "button";
     button.dataset.targetUrl = window.location.href;
     setInlineAction(button, redeemItchAction2);
-    button.textContent = "后台领取";
+    button.textContent = "Background Claim";
     const buyRowButton = document.querySelectorAll(".buy_row .buy_btn");
     if (buyRowButton.length > 0) {
       buyRowButton.forEach((rowButton) => {
@@ -2140,9 +2139,9 @@ ${details}` : message);
       showModal({
         closeOnClickOutside: false,
         className: "swal-user",
-        title: "上次激活记录：",
+        title: "Last Redemption History:",
         content: htmlToElement(history[0]),
-        buttons: { confirm: "确定" }
+        buttons: { confirm: "OK" }
       });
       if (history[1]) {
         setTimeout(() => {
@@ -2151,7 +2150,7 @@ ${details}` : message);
         }, 0);
       }
     } else {
-      showModal({ closeOnClickOutside: false, title: "没有操作记录！", icon: "error", buttons: { cancel: "关闭" } });
+      showModal({ closeOnClickOutside: false, title: "No redemption history found!", icon: "error", buttons: { cancel: "Close" } });
     }
   }
   function showSwitchKey() {
@@ -2163,16 +2162,16 @@ ${details}` : message);
   `);
     showModal({
       closeOnClickOutside: false,
-      title: "请选择要转换成什么格式：",
+      title: "Select target key format:",
       content,
-      buttons: { confirm: "确定", cancel: "关闭" }
+      buttons: { confirm: "OK", cancel: "Close" }
     }).then((value) => {
       if (value) {
         const selectedValue = content.querySelector('input[name="keyType"]:checked')?.value;
         if (selectedValue) {
           showSwitchArea(selectedValue);
         } else {
-          showModal({ closeOnClickOutside: false, title: "请选择要将key转换成什么格式！", icon: "warning" }).then(() => showSwitchKey());
+          showModal({ closeOnClickOutside: false, title: "Please select a format to convert keys to!", icon: "warning" }).then(() => showSwitchKey());
         }
       }
     });
@@ -2184,9 +2183,9 @@ ${details}` : message);
     textarea.style.height = "100px";
     showModal({
       closeOnClickOutside: false,
-      title: "请输入要转换的key:",
+      title: "Enter keys to convert:",
       content: textarea,
-      buttons: { confirm: "转换", back: "返回", cancel: "关闭" }
+      buttons: { confirm: "Convert", back: "Back", cancel: "Close" }
     }).then((value) => {
       if (value === "back") {
         showSwitchKey();
@@ -2213,9 +2212,9 @@ ${details}` : message);
     showModal({
       closeOnClickOutside: false,
       icon: "success",
-      title: "转换成功！",
+      title: "Converted successfully!",
       content: textarea,
-      buttons: { confirm: "返回", cancel: "关闭" }
+      buttons: { confirm: "Back", cancel: "Close" }
     }).then((value) => {
       if (value) showSwitchArea(type);
     });
@@ -2229,32 +2228,32 @@ ${details}` : message);
     const setting = getSteamSettings();
     const div = htmlToElement(`
     <div id="hclonely-asf">
-      <input type="checkbox" name="newTab" ${setting.newTab ? "checked" : ""} title="开启ASF激活后此功能无效"/>
-      <span title="开启ASF激活后此功能无效">新标签页激活</span><br/>
-      <input type="checkbox" name="copyListen" ${setting.copyListen ? "checked" : ""} title="复制key时询问是否激活"/>
-      <span title="复制key时询问是否激活">开启复制捕捉</span>
-      <input type="checkbox" name="selectListen" ${setting.selectListen ? "checked" : ""} title="选中key时显示激活图标"/>
-      <span title="选中key时显示激活图标">开启选中捕捉</span>
-      <input type="checkbox" name="clickListen" ${setting.clickListen ? "checked" : ""} title="点击key时添加激活链接"/>
-      <span title="点击key时添加激活链接">开启点击捕捉</span><br/>
-      <input type="checkbox" name="allKeyListen" ${setting.allKeyListen ? "checked" : ""} title="匹配页面内所有符合steam key格式的内容"/>
-      <span title="匹配页面内所有符合steam key格式的内容">捕捉页面内所有key</span>
-      <div class="rh-modal-title">ASF IPC设置</div>
-      <span>ASF IPC协议</span><input type="text" name="asfProtocol" value="${setting.asfProtocol}" placeholder="http或https,默认为http"/><br/>
-      <span>ASF IPC地址</span><input type="text" name="asfHost" value="${setting.asfHost}" placeholder="ip地址或域名,默认为127.0.0.1"/><br/>
-      <span>ASF IPC端口</span><input type="text" name="asfPort" value="${setting.asfPort}" placeholder="默认1242"/><br/>
-      <span>ASF IPC密码</span><input type="text" name="asfPassword" value="${setting.asfPassword}" placeholder="ASF IPC密码"/><br/>
-      <span>ASF Bot名字</span><input type="text" name="asfBot" value="${setting.asfBot}" placeholder="ASF Bot name,可留空"/><br/>
-      <input type="checkbox" name="asf" ${setting.asf ? "checked" : ""} title="此功能默认关闭新标签页激活"/>
-      <span title="此功能默认关闭新标签页激活">开启ASF激活</span>
+      <input type="checkbox" name="newTab" ${setting.newTab ? "checked" : ""} title="Disabled when ASF redemption is enabled"/>
+      <span title="Disabled when ASF redemption is enabled">Redeem in new tab</span><br/>
+      <input type="checkbox" name="copyListen" ${setting.copyListen ? "checked" : ""} title="Prompt to redeem when copying a key"/>
+      <span title="Prompt to redeem when copying a key">Capture on copy</span>
+      <input type="checkbox" name="selectListen" ${setting.selectListen ? "checked" : ""} title="Show a redeem icon when selecting a key"/>
+      <span title="Show a redeem icon when selecting a key">Capture on select</span>
+      <input type="checkbox" name="clickListen" ${setting.clickListen ? "checked" : ""} title="Turn clicked keys into redemption links"/>
+      <span title="Turn clicked keys into redemption links">Capture on click</span><br/>
+      <input type="checkbox" name="allKeyListen" ${setting.allKeyListen ? "checked" : ""} title="Match all Steam keys found on the page"/>
+      <span title="Match all Steam keys found on the page">Capture all keys on page</span>
+      <div class="rh-modal-title">ASF IPC Settings</div>
+      <span>ASF IPC Protocol</span><input type="text" name="asfProtocol" value="${setting.asfProtocol}" placeholder="http or https (default: http)"/><br/>
+      <span>ASF IPC Host</span><input type="text" name="asfHost" value="${setting.asfHost}" placeholder="IP or hostname (default: 127.0.0.1)"/><br/>
+      <span>ASF IPC Port</span><input type="text" name="asfPort" value="${setting.asfPort}" placeholder="Default: 1242"/><br/>
+      <span>ASF IPC Password</span><input type="text" name="asfPassword" value="${setting.asfPassword}" placeholder="ASF IPC password"/><br/>
+      <span>ASF Bot Name</span><input type="text" name="asfBot" value="${setting.asfBot}" placeholder="ASF Bot name (optional)"/><br/>
+      <input type="checkbox" name="asf" ${setting.asf ? "checked" : ""} title="Disables new-tab redemption by default"/>
+      <span title="Disables new-tab redemption by default">Enable ASF redemption</span>
     </div>
   `);
     showModal({
       closeOnClickOutside: false,
       className: "asf-class",
-      title: "全局设置",
+      title: "Global Settings",
       content: div,
-      buttons: { save: "保存", showHistory: "上次激活记录", showSwitchKey: "Key格式转换", cancel: "取消" }
+      buttons: { save: "Save", showHistory: "Last History", showSwitchKey: "Key Formatter", cancel: "Cancel" }
     }).then((value) => {
       if (value === "save") {
         const next = {};
@@ -2270,7 +2269,7 @@ ${details}` : message);
           }
         });
         saveSteamSettings(next);
-        showModal({ closeOnClickOutside: false, icon: "success", title: "保存成功！", text: "刷新页面后生效！", buttons: { confirm: "确定" } });
+        showModal({ closeOnClickOutside: false, icon: "success", title: "Saved!", text: "Refresh the page for changes to take effect.", buttons: { confirm: "OK" } });
       } else if (value === "showHistory") {
         showHistory();
       } else if (value === "showSwitchKey") {
@@ -2283,342 +2282,342 @@ ${details}` : message);
   var ASF_COMMANDS_HTML = `<table role="table" class="hclonely">
 <thead>
 <tr>
-<th>命令</th>
-<th>权限</th>
-<th>描述</th>
-<th>操作</th></tr>
+<th>Command</th>
+<th>Access</th>
+<th>Description</th>
+<th>Action</th></tr>
 </thead>
 <tbody>
 <tr>
 <td><code>2fa [Bots]</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人生成临时的​<strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN">两步验证</a></strong>​令牌。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fa [Bots]">使用</button></td></tr>
+<td>Generates temporary <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication">2FA</a></strong> token for given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fa [Bots]">Use</button></td></tr>
 <tr>
 <td><code>2fafinalize [Bots] &lt;ActivationCode&gt;</code></td>
 <td><code>Master</code></td>
-<td>使用短信或邮件验证码，完成为指定机器人绑定新<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN#%E5%88%9B%E5%BB%BA"><strong>两步验证</strong></a>凭据的流程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalize [Bots] &lt;ActivationCode&gt;">使用</button></td></tr>
+<td>Finalizes process of assigning new <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication#creation">2FA</a></strong> credentials for given bot instances, using SMS/e-mail activation code.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalize [Bots] &lt;ActivationCode&gt;">Use</button></td></tr>
 <tr>
 <td><code>2fafinalized [Bots] &lt;2FACodeFromApp&gt;</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人导入已创建完成的<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN#%E5%88%9B%E5%BB%BA"><strong>两步验证</strong></a>凭据，并用两步验证令牌代码验证。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalized [Bots] &lt;2FACodeFromApp&gt;">使用</button></td></tr>
+<td>Imports already-finalized <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication#creation">2FA</a></strong> credentials for given bot instances, using 2FA token for verification.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalized [Bots] &lt;2FACodeFromApp&gt;">Use</button></td></tr>
 <tr>
 <td><code>2fafinalizedforce [Bots]</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人导入已创建完成的<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN#%E5%88%9B%E5%BB%BA"><strong>两步验证</strong></a>凭据，并跳过两步验证令牌代码验证。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalizedforce [Bots]">使用</button></td></tr>
+<td>Imports already-finalized <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication#creation">2FA</a></strong> credentials for given bot instances, skipping 2FA token verification.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fafinalizedforce [Bots]">Use</button></td></tr>
 <tr>
 <td><code>2fainit [Bots]</code></td>
 <td><code>Master</code></td>
-<td>开始为指定机器人绑定新<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN#%E5%88%9B%E5%BB%BA"><strong>两步验证</strong></a>凭据的流程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fainit [Bots]">使用</button></td></tr>
+<td>Starts process of assigning new <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication#creation">2FA</a></strong> credentials for given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fainit [Bots]">Use</button></td></tr>
 <tr>
 <td><code>2fano [Bots]</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人拒绝所有等待操作的<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN"><strong>两步验证</strong></a>交易确认。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fano [Bots]">使用</button></td></tr>
+<td>Denies all pending <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication">2FA</a></strong> confirmations for given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2fano [Bots]">Use</button></td></tr>
 <tr>
 <td><code>2faok [Bots]</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人接受所有等待操作的<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication-zh-CN"><strong>两步验证</strong></a>交易确认。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2faok [Bots]">使用</button></td></tr>
+<td>Accepts all pending <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Two-factor-authentication">2FA</a></strong> confirmations for given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="2faok [Bots]">Use</button></td></tr>
 <tr>
 <td><code>addlicense [Bots] &lt;Licenses&gt;</code></td>
 <td><code>Operator</code></td>
-<td>为指定机器人激活给定的 <code>Licenses </code>（许可），该参数解释详见<a href="#%E8%AE%B8%E5%8F%AF"><strong>下文</strong></a>（仅限免费游戏）。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="addlicense [Bots] &lt;Licenses&gt;">使用</button></td></tr>
+<td>Activates given <code>licenses</code>, explained <strong><a href="#licenses">below</a></strong>, on given bot instances (free games only).</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="addlicense [Bots] &lt;Licenses&gt;">Use</button></td></tr>
 <tr>
 <td><code>balance [Bots]</code></td>
 <td><code>Master</code></td>
-<td>显示指定机器人的 Steam 钱包余额。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="balance [Bots]">使用</button></td></tr>
+<td>Shows wallet balance of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="balance [Bots]">Use</button></td></tr>
 <tr>
 <td><code>bgr [Bots]</code></td>
 <td><code>Master</code></td>
-<td>显示指定机器人的 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Background-games-redeemer-zh-CN">BGR</a></strong>（后台游戏激活器）队列信息。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="bgr [Bots]">使用</button></td></tr>
+<td>Prints information about <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Background-games-redeemer">BGR</a></strong> queue of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="bgr [Bots]">Use</button></td></tr>
 <tr>
 <td><code>bgrclear [Bots]</code></td>
 <td><code>Master</code></td>
-<td>清除指定机器人的<a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Background-games-redeemer-zh-CN"><strong>后台游戏激活器</strong></a>队列。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="bgrclear [Bots]">使用</button></td></tr>
+<td>Clears <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Background-games-redeemer">BGR</a></strong> queue of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="bgrclear [Bots]">Use</button></td></tr>
 <tr>
 <td><code>encrypt &lt;encryptionMethod&gt; &lt;stringToEncrypt&gt;</code></td>
 <td><code>Owner</code></td>
-<td>以给定的加密方式加密字符串——详见<a href="#encrypt-%E5%91%BD%E4%BB%A4"><strong>下文的解释</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="encrypt &lt;encryptionMethod&gt; &lt;stringToEncrypt&gt;">使用</button></td></tr>
+<td>Encrypts the string using provided cryptographic method - further explained <strong><a href="#encrypt-command">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="encrypt &lt;encryptionMethod&gt; &lt;stringToEncrypt&gt;">Use</button></td></tr>
 <tr>
 <td><code>exit</code></td>
 <td><code>Owner</code></td>
-<td>完全停止 ASF 进程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="exit">使用</button></td></tr>
+<td>Stops whole ASF process.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="exit">Use</button></td></tr>
 <tr>
 <td><code>farm [Bots]</code></td>
 <td><code>Master</code></td>
-<td>重新启动指定机器人的挂卡模块。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="farm [Bots]">使用</button></td></tr>
+<td>Restarts cards farming module for given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="farm [Bots]">Use</button></td></tr>
 <tr>
 <td><code>fb [Bots]</code></td>
 <td><code>Master</code></td>
-<td>列出指定机器人的自动挂卡黑名单。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fb [Bots]">使用</button></td></tr>
+<td>Lists apps blacklisted from automatic farming of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fb [Bots]">Use</button></td></tr>
 <tr>
 <td><code>fbadd [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code> 加入指定机器人的自动挂卡黑名单。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fbadd [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Adds given <code>appIDs</code> to apps blacklisted from automatic farming of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fbadd [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>fbrm [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code>（或使用 <code>all</code> 表示所有）从指定机器人的自动挂卡黑名单中移除。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fbrm [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Removes given <code>appIDs</code> (or <code>all</code>) from apps blacklisted from automatic farming of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fbrm [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>fq [Bots]</code></td>
 <td><code>Master</code></td>
-<td>列出指定机器人的优先挂卡队列。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fq [Bots]">使用</button></td></tr>
+<td>Lists priority farming queue of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fq [Bots]">Use</button></td></tr>
 <tr>
 <td><code>fqadd [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code> 加入指定机器人的优先挂卡队列。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fqadd [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Adds given <code>appIDs</code> to priority farming queue of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fqadd [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>fqrm [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code>（或使用 <code>all</code> 表示所有）从指定机器人的优先挂卡队列中移除。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fqrm [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Removes given <code>appIDs</code> (or <code>all</code>) from farming queue of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="fqrm [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>hash &lt;hashingMethod&gt; &lt;stringToHash&gt;</code></td>
 <td><code>Owner</code></td>
-<td>以指定的加密方式生成给定字符串的哈希值——详见<a href="#hash-%E5%91%BD%E4%BB%A4"><strong>下文的解释</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="hash &lt;hashingMethod&gt; &lt;stringToHash&gt;">使用</button></td></tr>
+<td>Generated a hash of the string using provided cryptographic method - further explained <strong><a href="#hash-command">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="hash &lt;hashingMethod&gt; &lt;stringToHash&gt;">Use</button></td></tr>
 <tr>
 <td><code>help</code></td>
 <td><code>FamilySharing</code></td>
-<td>显示帮助（指向此页面的链接）。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="help">使用</button></td></tr>
+<td>Shows help (link to this page).</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="help">Use</button></td></tr>
 <tr>
 <td><code>input [Bots] &lt;Type&gt; &lt;Value&gt;</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人填写给定的输入值，仅在 <code>Headless</code> 模式中可用——详见<a href="#input-%E5%91%BD%E4%BB%A4"><strong>下文的解释</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="input [Bots] &lt;Type&gt; &lt;Value&gt;">使用</button></td></tr>
+<td>Sets given input type to given value for given bot instances, works only in <code>Headless</code> mode - further explained <strong><a href="#input-command">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="input [Bots] &lt;Type&gt; &lt;Value&gt;">Use</button></td></tr>
 <tr>
 <td><code>inventory [Bots]</code></td>
 <td><code>Operator</code></td>
-<td>显示指定机器人的库存摘要。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="inventory [Bots]">使用</button></td></tr>
+<td>Shows inventory summary of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="inventory [Bots]">Use</button></td></tr>
 <tr>
 <td><code>level [Bots]</code></td>
 <td><code>Master</code></td>
-<td>显示指定机器人的 Steam 帐户等级。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="level [Bots]">使用</button></td></tr>
+<td>Shows Steam account level of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="level [Bots]">Use</button></td></tr>
 <tr>
 <td><code>loot [Bots]</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有 <code>LootableTypes</code> 社区物品拾取到其 <code>SteamUserPermissions</code> 属性中设置的 <code>Master</code> 用户（如果有多个则取 steamID 最小的）。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot [Bots]">使用</button></td></tr>
+<td>Sends all <code>LootableTypes</code> Steam community items of given bot instances to <code>Master</code> user defined in their <code>SteamUserPermissions</code> (with lowest steamID if more than one).</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot [Bots]">Use</button></td></tr>
 <tr>
 <td><code>loot@ [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有符合给定 <code>AppIDs</code> 的 <code>LootableTypes</code> 社区物品拾取到其 <code>SteamUserPermissions</code> 属性中设置的 <code>Master</code> 用户（如果有多个则取 steamID 最小的）。此命令与 <code>loot%</code> 相反。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot@ [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Sends all <code>LootableTypes</code> Steam community items matching given <code>AppIDs</code> of given bot instances to <code>Master</code> user defined in their <code>SteamUserPermissions</code> (with lowest steamID if more than one). This is the opposite of <code>loot%</code>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot@ [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>loot% [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有不符合给定 <code>AppIDs</code> 的 <code>LootableTypes</code> 社区物品拾取到其 <code>SteamUserPermissions</code> 属性中设置的 <code>Master</code> 用户（如果有多个则取 steamID 最小的）。此命令与 <code>loot@</code> 相反。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot% [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Sends all <code>LootableTypes</code> Steam community items apart from given <code>AppIDs</code> of given bot instances to <code>Master</code> user defined in their <code>SteamUserPermissions</code> (with lowest steamID if more than one). This is the opposite of <code>loot@</code>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot% [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>loot^ [Bots] &lt;AppID&gt; &lt;ContextID&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的 <code>ContextID</code> 库存分类中符合给定 <code>AppID</code> 的物品拾取到其 <code>SteamUserPermissions</code> 属性中设置的 <code>Master</code> 用户（如果有多个则取 steamID 最小的）。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot^ [Bots] &lt;AppID&gt; &lt;ContextID&gt;">使用</button></td></tr>
+<td>Sends all Steam items from given <code>AppID</code> in <code>ContextID</code> of given bot instances to <code>Master</code> user defined in their <code>SteamUserPermissions</code> (with lowest steamID if more than one).</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot^ [Bots] &lt;AppID&gt; &lt;ContextID&gt;">Use</button></td></tr>
 <tr>
 <td><code>loot&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;Rarities&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的 <code>ContextID</code> 库存分类中符合给定 <code>AppID</code> 并且符合给定 <strong><a href="#%E5%B7%B2%E7%9F%A5%E7%9A%84%E7%A8%80%E6%9C%89%E5%BA%A6"><code>Rarities</code></a></strong> 的物品拾取到其 <code>SteamUserPermissions</code> 属性中设置的 <code>Master</code> 用户（如果有多个则取 steamID 最小的）。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;Rarities&gt;">使用</button></td></tr>
+<td>Sends all Steam items from given <code>AppID</code> in <code>ContextID</code> matching given <strong><a href="#recognized-rarities"><code>Rarities</code></a></strong> of given bot instances to <code>Master</code> user defined in their <code>SteamUserPermissions</code> (with lowest steamID if more than one).</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="loot&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;Rarities&gt;">Use</button></td></tr>
 <tr>
 <td><code>mab [Bots]</code></td>
 <td><code>Master</code></td>
-<td>列出 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin-zh-CN#matchactively%E4%B8%BB%E5%8A%A8%E5%8C%B9%E9%85%8D"><code>MatchActively</code></a></strong> 自动交易的 App 黑名单。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mab [Bots]">使用</button></td></tr>
+<td>Lists apps blacklisted from automatic trading in <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin#matchactively"><code>MatchActively</code></a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mab [Bots]">Use</button></td></tr>
 <tr>
 <td><code>mabadd [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code> 加入到 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin-zh-CN#matchactively%E4%B8%BB%E5%8A%A8%E5%8C%B9%E9%85%8D"><code>MatchActively</code></a></strong> 自动交易的 App 黑名单。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mabadd [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Adds given <code>appIDs</code> to apps blacklisted from automatic trading in <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin#matchactively"><code>MatchActively</code></a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mabadd [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>mabrm [Bots] &lt;AppIDs&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>AppIDs</code>（或使用 <code>all</code> 表示所有）从 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin-zh-CN#matchactively%E4%B8%BB%E5%8A%A8%E5%8C%B9%E9%85%8D"><code>MatchActively</code></a></strong> 自动交易的 App 黑名单中移除。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mabrm [Bots] &lt;AppIDs&gt;">使用</button></td></tr>
+<td>Removes given <code>appIDs</code> (or <code>all</code>) from apps blacklisted from automatic trading in <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin#matchactively"><code>MatchActively</code></a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="mabrm [Bots] &lt;AppIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>match [Bots]</code></td>
 <td><code>Master</code></td>
-<td>控制 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin-zh-CN#matchactively%E4%B8%BB%E5%8A%A8%E5%8C%B9%E9%85%8D"><code>ItemsMatcherPlugin</code></a></strong> 的特殊命令，用于立即触发 <code>MatchActively</code> 流程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="match [Bots]">使用</button></td></tr>
+<td>Special command for <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/ItemsMatcherPlugin#matchactively"><code>ItemsMatcherPlugin</code></a></strong> which triggers <code>MatchActively</code> routine immediately.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="match [Bots]">Use</button></td></tr>
 <tr>
 <td><code>nickname [Bots] &lt;Nickname&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的昵称更改为 <code>Nickname</code>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="nickname [Bots] &lt;Nickname&gt;">使用</button></td></tr>
+<td>Changes Steam nickname of given bot instances to given <code>nickname</code>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="nickname [Bots] &lt;Nickname&gt;">Use</button></td></tr>
 <tr>
 <td><code>owns [Bots] &lt;Games&gt;</code></td>
 <td><code>Operator</code></td>
-<td>检查指定机器人是否已拥有 <code>Games</code>，该参数解释详见<a href="#owns-%E5%91%BD%E4%BB%A4%E7%9A%84-games-%E5%8F%82%E6%95%B0"><strong>下文</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="owns [Bots] &lt;Games&gt;">使用</button></td></tr>
+<td>Checks if given bot instances already own given <code>games</code>, explained <strong><a href="#owns-games">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="owns [Bots] &lt;Games&gt;">Use</button></td></tr>
 <tr>
 <td><code>pause [Bots]</code></td>
 <td><code>Operator</code></td>
-<td>永久暂停指定机器人的自动挂卡模块。 ASF 在本次会话中将不会再尝试对此帐户进行挂卡，除非您手动 <code>resume</code> 或者重启 ASF。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause [Bots]">使用</button></td></tr>
+<td>Permanently pauses automatic cards farming module of given bot instances. ASF will not attempt to farm current account in this session, unless you manually <code>resume</code> it, or restart the process.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause [Bots]">Use</button></td></tr>
 <tr>
 <td><code>pause~ [Bots]</code></td>
 <td><code>FamilySharing</code></td>
-<td>临时暂停指定机器人的自动挂卡模块。挂卡进程将会在下次游戏事件或者机器人断开连接时自动恢复。您可以 <code>resume</code> 以恢复挂卡。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause~ [Bots]">使用</button></td></tr>
+<td>Temporarily pauses automatic cards farming module of given bot instances. Farming will be automatically resumed on the next playing event, or bot disconnect. You can <code>resume</code> farming to unpause it.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause~ [Bots]">Use</button></td></tr>
 <tr>
 <td><code>pause&amp; [Bots] &lt;Seconds&gt;</code></td>
 <td><code>Operator</code></td>
-<td>临时暂停指定机器人的自动挂卡模块 <code>Seconds</code> 秒。之后，挂卡模块会自动恢复。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause&amp; [Bots] &lt;Seconds&gt;">使用</button></td></tr>
+<td>Temporarily pauses automatic cards farming module of given bot instances for given amount of <code>seconds</code>. After delay, cards farming module is automatically resumed.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="pause&amp; [Bots] &lt;Seconds&gt;">Use</button></td></tr>
 <tr>
 <td><code>play [Bots] &lt;AppIDs,GameName&gt;</code></td>
 <td><code>Master</code></td>
-<td>切换到手动挂卡——使指定机器人运行给定的 <code>AppIDs</code>，并且可选自定义 <code>GameName</code> 为游戏名称。若要此功能正常工作，您的 Steam 帐户<strong>必须</strong>拥有所有您指定的 <code>AppIDs</code> 的有效许可，包括免费游戏。使用 <code>reset</code> 或 <code>resume</code> 命令恢复。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="play [Bots] &lt;AppIDs,GameName&gt;">使用</button></td></tr>
+<td>Switches to manual farming - launches given <code>AppIDs</code> on given bot instances, optionally also with custom <code>GameName</code>. In order for this feature to work properly, your Steam account <strong>must</strong> own a valid license to all the <code>AppIDs</code> that you specify here, this includes F2P games as well. Use <code>reset</code> or <code>resume</code> for returning.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="play [Bots] &lt;AppIDs,GameName&gt;">Use</button></td></tr>
 <tr>
 <td><code>points [Bots]</code></td>
 <td><code>Master</code></td>
-<td>显示指定机器人的 <a href="https://store.steampowered.com/points/shop" rel="nofollow"><strong>Steam 点数商店</strong></a>点数余额。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="points [Bots]">使用</button></td></tr>
+<td>Displays number of points in <strong><a href="https://store.steampowered.com/points/shop" rel="nofollow">Steam points shop</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="points [Bots]">Use</button></td></tr>
 <tr>
 <td><code>privacy [Bots] &lt;Settings&gt;</code></td>
 <td><code>Master</code></td>
-<td>更改指定机器人的 <strong><a href="https://steamcommunity.com/my/edit/settings" rel="nofollow">Steam 隐私设置</a></strong>，可用选项见<a href="#privacy-%E8%AE%BE%E7%BD%AE"><strong>下文</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="privacy [Bots] &lt;Settings&gt;">使用</button></td></tr>
+<td>Changes <strong><a href="https://steamcommunity.com/my/edit/settings" rel="nofollow">Steam privacy settings</a></strong> of given bot instances, to appropriately selected options explained <strong><a href="#privacy-settings">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="privacy [Bots] &lt;Settings&gt;">Use</button></td></tr>
 <tr>
 <td><code>redeem [Bots] &lt;Keys&gt;</code></td>
 <td><code>Operator</code></td>
-<td>为指定机器人激活给定的游戏序列号或钱包充值码。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeem [Bots] &lt;Keys&gt;">使用</button></td></tr>
+<td>Redeems given cd-keys or wallet codes on given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeem [Bots] &lt;Keys&gt;">Use</button></td></tr>
 <tr>
 <td><code>redeem^ [Bots] &lt;Modes&gt; &lt;Keys&gt;</code></td>
 <td><code>Operator</code></td>
-<td>以 <code>Modes</code> 模式为指定机器人激活给定的游戏序列号或钱包充值码，模式详见下文的<a href="#redeem-%E6%A8%A1%E5%BC%8F"><strong>解释</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeem^ [Bots] &lt;Modes&gt; &lt;Keys&gt;">使用</button></td></tr>
+<td>Redeems given cd-keys or wallet codes on given bot instances, using given <code>modes</code> explained <strong><a href="#redeem-modes">below</a></strong>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeem^ [Bots] &lt;Modes&gt; &lt;Keys&gt;">Use</button></td></tr>
 <tr>
 <td><code>redeempoints [Bots] &lt;DefinitionIDs&gt;</code></td>
 <td><code>Operator</code></td>
-<td>为指定机器人以 <a href="https://store.steampowered.com/points/shop" rel="nofollow"><strong>Steam 点数</strong></a>兑换给定物品。默认只允许免费物品，如果要无条件兑换物品，包括付费物品，则需要在每个符合条件的物品 <code>DefinitionID</code> 结尾添加 <code>!</code> 符号。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeempoints [Bots] &lt;DefinitionIDs&gt;">使用</button></td></tr>
+<td>Redeems <strong><a href="https://store.steampowered.com/points/shop" rel="nofollow">Steam points</a></strong> for given assets on given bot instances. By default, only free items are allowed, append <code>!</code> character at the end of each <code>DefinitionID</code> that you want to redeem unconditionally, even if paid.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="redeempoints [Bots] &lt;DefinitionIDs&gt;">Use</button></td></tr>
 <tr>
 <td><code>reset [Bots]</code></td>
 <td><code>Master</code></td>
-<td>重置为原始（之前的）游玩状态，用来配合 <code>play</code> 命令的手动挂卡模式使用。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="reset [Bots]">使用</button></td></tr>
+<td>Resets the playing status back to original (previous) state, the command is used during manual farming with <code>play</code> command.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="reset [Bots]">Use</button></td></tr>
 <tr>
 <td><code>restart</code></td>
 <td><code>Owner</code></td>
-<td>重新启动 ASF 进程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="restart">使用</button></td></tr>
+<td>Restarts ASF process.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="restart">Use</button></td></tr>
 <tr>
 <td><code>resume [Bots]</code></td>
 <td><code>FamilySharing</code></td>
-<td>恢复指定机器人的自动挂卡进程。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="resume [Bots]">使用</button></td></tr>
+<td>Resumes automatic farming of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="resume [Bots]">Use</button></td></tr>
 <tr>
 <td><code>rmlicense [Bots] &lt;Licenses&gt;</code></td>
 <td><code>Master</code></td>
-<td>为指定机器人移除给定的 <code>Licenses </code>（许可），该参数解释详见<a href="#%E8%AE%B8%E5%8F%AF"><strong>下文</strong></a>。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="rmlicense [Bots] &lt;Licenses&gt;">使用</button></td></tr>
+<td>Removes given <code>licenses</code>, explained <strong><a href="#licenses">below</a></strong>, on given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="rmlicense [Bots] &lt;Licenses&gt;">Use</button></td></tr>
 <tr>
 <td><code>start [Bots]</code></td>
 <td><code>Master</code></td>
-<td>启动指定机器人。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="start [Bots]">使用</button></td></tr>
+<td>Starts given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="start [Bots]">Use</button></td></tr>
 <tr>
 <td><code>stats</code></td>
 <td><code>Owner</code></td>
-<td>显示进程统计信息，例如托管内存用量。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="stats">使用</button></td></tr>
+<td>Prints process statistics, such as managed memory usage.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="stats">Use</button></td></tr>
 <tr>
 <td><code>status [Bots]</code></td>
 <td><code>FamilySharing</code></td>
-<td>显示指定机器人的状态。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="status [Bots]">使用</button></td></tr>
+<td>Prints status of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="status [Bots]">Use</button></td></tr>
 <tr>
 <td><code>std [Bots]</code></td>
 <td><code>Master</code></td>
-<td>控制 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/SteamTokenDumperPlugin-zh-CN"><code>SteamTokenDumperPlugin</code></a></strong> 的特殊命令，用于触发刷新指定的机器人并立即提交数据。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="std [Bots]">使用</button></td></tr>
+<td>Special command for <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/SteamTokenDumperPlugin"><code>SteamTokenDumperPlugin</code></a></strong> which triggers refresh of selected bots and submission of data immediately.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="std [Bots]">Use</button></td></tr>
 <tr>
 <td><code>stop [Bots]</code></td>
 <td><code>Master</code></td>
-<td>停止指定机器人。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="stop [Bots]">使用</button></td></tr>
+<td>Stops given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="stop [Bots]">Use</button></td></tr>
 <tr>
 <td><code>tb [Bots]</code></td>
 <td><code>Master</code></td>
-<td>列出指定机器人的交易黑名单用户。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tb [Bots]">使用</button></td></tr>
+<td>Lists blacklisted users from trading module of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tb [Bots]">Use</button></td></tr>
 <tr>
 <td><code>tbadd [Bots] &lt;SteamIDs64&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>SteamIDs</code> 加入指定机器人的交易黑名单。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tbadd [Bots] &lt;SteamIDs64&gt;">使用</button></td></tr>
+<td>Blacklists given <code>steamIDs</code> from trading module of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tbadd [Bots] &lt;SteamIDs64&gt;">Use</button></td></tr>
 <tr>
 <td><code>tbrm [Bots] &lt;SteamIDs64&gt;</code></td>
 <td><code>Master</code></td>
-<td>将给定的 <code>SteamIDs</code>（或使用 <code>all</code> 表示所有）从指定机器人的交易黑名单中移除。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tbrm [Bots] &lt;SteamIDs64&gt;">使用</button></td></tr>
+<td>Removes blacklist of given <code>steamIDs</code> (or <code>all</code>) from trading module of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="tbrm [Bots] &lt;SteamIDs64&gt;">Use</button></td></tr>
 <tr>
 <td><code>transfer [Bots] &lt;TargetBot&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有 <code>TransferableTypes</code> 社区物品转移到一个目标机器人。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer [Bots] &lt;TargetBot&gt;">使用</button></td></tr>
+<td>Sends all <code>TransferableTypes</code> Steam community items from given bot instances to target bot instance.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer [Bots] &lt;TargetBot&gt;">Use</button></td></tr>
 <tr>
 <td><code>transfer@ [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有符合给定 <code>AppIDs</code> 的 <code>TransferableTypes</code> 社区物品转移到一个目标机器人。此命令与 <code>transfer%</code> 相反。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer@ [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;">使用</button></td></tr>
+<td>Sends all <code>TransferableTypes</code> Steam community items matching given <code>AppIDs</code> from given bot instances to target bot instance. This is the opposite of <code>transfer%</code>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer@ [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;">Use</button></td></tr>
 <tr>
 <td><code>transfer% [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的所有不符合给定 <code>AppIDs</code> 的 <code>TransferableTypes</code> 社区物品转移到一个目标机器人。此命令与 <code>transfer@</code> 相反。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer% [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;">使用</button></td></tr>
+<td>Sends all <code>TransferableTypes</code> Steam community items apart from given <code>AppIDs</code> from given bot instances to target bot instance. This is the opposite of <code>transfer@</code>.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer% [Bots] &lt;AppIDs&gt; &lt;TargetBot&gt;">Use</button></td></tr>
 <tr>
 <td><code>transfer^ [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的 <code>ContextID</code> 库存分类中符合给定 <code>AppID</code> 的物品转移到一个目标机器人。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer^ [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt;">使用</button></td></tr>
+<td>Sends all Steam items from given <code>AppID</code> in <code>ContextID</code> of given bot instances to target bot instance.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer^ [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt;">Use</button></td></tr>
 <tr>
 <td><code>transfer&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt; &lt;Rarities&gt;</code></td>
 <td><code>Master</code></td>
-<td>将指定机器人的 <code>ContextID</code> 库存分类中符合给定 <code>AppID</code> 并且符合给定 <strong><a href="#%E5%B7%B2%E7%9F%A5%E7%9A%84%E7%A8%80%E6%9C%89%E5%BA%A6"><code>Rarities</code></a></strong> 的物品转移到一个目标机器人。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt; &lt;Rarities&gt;">使用</button></td></tr>
+<td>Sends all Steam items from given <code>AppID</code> in <code>ContextID</code> matching given <strong><a href="#recognized-rarities"><code>Rarities</code></a></strong> of given bot instances to target bot instance.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="transfer&amp; [Bots] &lt;AppID&gt; &lt;ContextID&gt; &lt;TargetBot&gt; &lt;Rarities&gt;">Use</button></td></tr>
 <tr>
 <td><code>unpack [Bots]</code></td>
 <td><code>Master</code></td>
-<td>拆开指定机器人库存中的所有补充包。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="unpack [Bots]">使用</button></td></tr>
+<td>Unpacks all booster packs stored in the inventory of given bot instances.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="unpack [Bots]">Use</button></td></tr>
 <tr>
 <td><code>update [Channel]</code></td>
 <td><code>Owner</code></td>
-<td>在 GitHub 上检查 ASF 新版本，如果可用则更新。通常这会每隔 <code>UpdatePeriod</code> 自动执行一次。可选的 <code>Channel</code> 参数指定 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration-zh-CN#updatechannel"><code>UpdateChannel</code></a></strong>，如果未提供，则默认使用全局设置中的值。 <code>Channel</code> 可以用 <code>!</code> 字符结尾，这会强制在指定频道上更新——包括降级等操作。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="update [Channel]">使用</button></td></tr>
+<td>Checks GitHub for new ASF release and updates to it if available. This is normally done automatically every <code>UpdatePeriod</code>. Optional <code>Channel</code> argument specifies the <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration#updatechannel"><code>UpdateChannel</code></a></strong>, if not provided defaults to the one set in global config. <code>Channel</code> can end with <code>!</code> character, which will force update available on given channel - including a possibility of e.g. downgrading.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="update [Channel]">Use</button></td></tr>
 <tr>
 <td><code>updateplugins [Channel] [Plugins]</code></td>
 <td><code>Owner</code></td>
-<td>更新指定的插件。如果插件支持多个更新频道，可选的 <code>Channel</code> 参数允许您选择不同的 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration-zh-CN#updatechannel"><code>UpdateChannel</code></a></strong> 进行更新。 <code>Channel</code> 可以用 <code>!</code> 字符结尾，这会强制在指定频道上更新——包括降级等操作，但具体的功能取决于插件自身。如果不指定 <code>Plugins</code>，则所有由 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration-zh-CN#pluginsupdatelist"><code>PluginsUpdateList</code></a></strong> 和 <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration-zh-CN#pluginsupdatemode"><code>PluginsUpdateMode</code></a></strong> 配置判断为允许自动更新的插件都会被更新。如果您要更新指定插件，特别是已经默认禁用自动更新的，则需要同时提供 <code>Channel</code> 和 <code>Plugins</code> 参数，这样 ASF 就会忽略其自动更新设置，强行更新它们。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="updateplugins [Channel] [Plugins]">使用</button></td></tr>
+<td>Updates selected plugins. Optional <code>Channel</code> property allows you to pick a different <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration#updatechannel"><code>UpdateChannel</code></a></strong> for plugin updates, if they support multiple ones. <code>Channel</code> can end with <code>!</code> character, which will force update available on given channel - including a possibility of e.g. downgrading, although exact functionality depends on a particular plugin. When <code>Plugins</code> are not provided, then all plugins considered for automatic updates through <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration#pluginsupdatelist"><code>PluginsUpdateList</code></a></strong> and <strong><a href="https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Configuration#pluginsupdatemode"><code>PluginsUpdateMode</code></a></strong> are updated. If you want to update selected ones, especially those disabled from automatic updates by default, you need to provide <code>Channel</code> as well as <code>Plugins</code> you want to update, then ASF will proceed with updating them regardless of their automatic updates setting.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="updateplugins [Channel] [Plugins]">Use</button></td></tr>
 <tr>
 <td><code>version</code></td>
 <td><code>FamilySharing</code></td>
-<td>显示 ASF 的版本号。</td>
-<td><button type="button" class="rh-modal-button rh-asf-use" data-command="version">使用</button></td></tr>
+<td>Prints version of ASF.</td>
+<td><button type="button" class="rh-modal-button rh-asf-use" data-command="version">Use</button></td></tr>
 </tbody>
 </table>`;
 
@@ -2647,8 +2646,8 @@ ${details}` : message);
       closeOnClickOutside: false,
       className: "swal-user",
       icon: "warning",
-      title: "此功能需要在设置中配置ASF IPC并开启ASF功能！",
-      buttons: { confirm: "确定" }
+      title: "This feature requires configuring ASF IPC and enabling ASF in settings!",
+      buttons: { confirm: "OK" }
     });
   }
   function normalizeASFCommandFromTable(rawCommand, asfBot) {
@@ -2666,23 +2665,23 @@ ${details}` : message);
       return;
     }
     const input = document.createElement("input");
-    input.placeholder = "输入ASF指令";
+    input.placeholder = "Enter ASF command";
     input.value = command ? `!${command.replace(/^!/, "")}` : "";
     const modalPromise = showModal({
       closeOnClickOutside: false,
       className: "swal-user",
-      text: "请在下方输入要执行的ASF指令：",
+      text: "Enter the ASF command to execute below:",
       content: input,
       buttons: {
-        test: "连接测试",
-        redeem: "激活key",
-        pause: "暂停挂卡",
-        resume: "恢复挂卡",
-        "2fa": "获取令牌",
+        test: "Test Connection",
+        redeem: "Redeem Keys",
+        pause: "Pause Farming",
+        resume: "Resume Farming",
+        "2fa": "Get 2FA",
         "2faok": "2faok",
-        more: "更多ASF指令",
-        confirm: "确定",
-        cancel: "取消"
+        more: "More Commands",
+        confirm: "OK",
+        cancel: "Cancel"
       }
     });
     requestAnimationFrame(() => input.focus());
@@ -2709,7 +2708,7 @@ ${details}` : message);
         default: {
           const inputValue2 = input.value.trim();
           if (!inputValue2) {
-            showModal({ closeOnClickOutside: false, title: "ASF指令不能为空！", icon: "warning", buttons: { confirm: "确定" } }).then(() => asfSend(command));
+            showModal({ closeOnClickOutside: false, title: "ASF command cannot be empty!", icon: "warning", buttons: { confirm: "OK" } }).then(() => asfSend(command));
           } else {
             asfRedeem(inputValue2);
           }
@@ -2731,9 +2730,9 @@ ${details}` : message);
     showModal({
       closeOnClickOutside: false,
       className: "swal-user",
-      text: "ASF指令",
+      text: "ASF Commands",
       content,
-      buttons: { confirm: "返回", cancel: "关闭" }
+      buttons: { confirm: "Back", cancel: "Close" }
     }).then((value) => {
       if (value) asfSend();
     });
@@ -2745,9 +2744,9 @@ ${details}` : message);
     showModal({
       closeOnClickOutside: false,
       className: "swal-user",
-      title: "请输入要激活的key:",
+      title: "Enter Steam keys to redeem:",
       content: textarea,
-      buttons: { confirm: "激活", cancel: "返回" }
+      buttons: { confirm: "Redeem", cancel: "Back" }
     }).then((value) => {
       if (value) {
         const keys = extractSteamKeys(textarea.value.trim());
@@ -2756,7 +2755,7 @@ ${details}` : message);
           const asfBot = setting.asfBot ? `${setting.asfBot} ` : "";
           asfRedeem(`!redeem ${asfBot}${keys.join(",")}`);
         } else {
-          showModal({ closeOnClickOutside: false, title: "steam key不能为空！", icon: "error", buttons: { confirm: "返回", cancel: "关闭" } }).then((v) => {
+          showModal({ closeOnClickOutside: false, title: "Steam keys cannot be empty!", icon: "error", buttons: { confirm: "Back", cancel: "Close" } }).then((v) => {
             if (v) swalRedeem();
           });
         }
@@ -2768,11 +2767,11 @@ ${details}` : message);
   function asfTest() {
     const setting = getSteamSettings();
     if (!setting.asf) {
-      showModal({ closeOnClickOutside: false, title: "请先在设置中开启ASF功能", icon: "warning", buttons: { confirm: "确定" } });
+      showModal({ closeOnClickOutside: false, title: "Please enable ASF in settings first.", icon: "warning", buttons: { confirm: "OK" } });
       return;
     }
     const apiUrl = getASFUrl(setting);
-    showModal({ closeOnClickOutside: false, title: "ASF连接测试", text: `正在尝试连接 "${apiUrl}"`, buttons: { confirm: "确定" } });
+    showModal({ closeOnClickOutside: false, title: "ASF Connection Test", text: `Attempting to connect to "${apiUrl}"`, buttons: { confirm: "OK" } });
     void request({
       method: "POST",
       url: apiUrl,
@@ -2782,17 +2781,17 @@ ${details}` : message);
     }).then(({ status, data, text }) => {
       if (status === 200) {
         if (data?.Success === true && data.Message === "OK" && data.Result) {
-          showModal({ closeOnClickOutside: false, title: "ASF连接成功！", icon: "success", text: `连接地址 "${apiUrl}" 
-返回内容 "${data.Result.trim()}"`, buttons: { confirm: "确定" } });
+          showModal({ closeOnClickOutside: false, title: "ASF connected successfully!", icon: "success", text: `Endpoint: "${apiUrl}"
+Response: "${data.Result.trim()}"`, buttons: { confirm: "OK" } });
         } else if (data?.Message) {
-          showModal({ closeOnClickOutside: false, title: "ASF连接成功？", icon: "info", text: `连接地址 "${apiUrl}" 
-返回内容 "${data.Message.trim()}"`, buttons: { confirm: "确定" } });
+          showModal({ closeOnClickOutside: false, title: "ASF connected?", icon: "info", text: `Endpoint: "${apiUrl}"
+Response: "${data.Message.trim()}"`, buttons: { confirm: "OK" } });
         } else {
-          showModal({ closeOnClickOutside: false, title: "ASF连接失败！", icon: "error", text: `连接地址 "${apiUrl}" 
-返回内容 "${text ?? ""}"`, buttons: { confirm: "确定" } });
+          showModal({ closeOnClickOutside: false, title: "ASF connection failed!", icon: "error", text: `Endpoint: "${apiUrl}"
+Response: "${text ?? ""}"`, buttons: { confirm: "OK" } });
         }
       } else {
-        showModal({ closeOnClickOutside: false, title: `ASF连接失败：${status}`, icon: "error", text: `连接地址 "${apiUrl}"`, buttons: { confirm: "确定" } });
+        showModal({ closeOnClickOutside: false, title: `ASF connection failed: ${status}`, icon: "error", text: `Endpoint: "${apiUrl}"`, buttons: { confirm: "OK" } });
       }
     });
   }
@@ -2806,17 +2805,17 @@ ${details}` : message);
     showModal({
       closeOnClickOutside: false,
       className: "swal-user",
-      text: `正在执行ASF指令：${command}`,
+      text: `Running ASF command: ${command}`,
       content: textarea,
-      buttons: isRedeemCommand ? { confirm: "提取未使用key", cancel: "关闭" } : { confirm: "确定" }
+      buttons: isRedeemCommand ? { confirm: "Copy Unused Keys", cancel: "Close" } : { confirm: "OK" }
     }).then((value) => {
       if (!isRedeemCommand) return;
       GM_setValue("history", [document.querySelector(".rh-modal-content")?.innerHTML ?? "", textarea.value]);
       if (value) {
-        const unusedKeys = textarea.value.split(/[(\r\n)\r\n]+/).filter((line) => /未使用/gim.test(line)).join(",");
+        const unusedKeys = textarea.value.split(/[(\r\n)\r\n]+/).filter((line) => /未使用|Unused/i.test(line)).join(",");
         if (unusedKeys) {
           GM_setClipboard(extractSteamKeys(unusedKeys).join(","));
-          showModal({ title: "复制成功！", icon: "success" });
+          showModal({ title: "Copied!", icon: "success" });
         }
       }
     });
@@ -2842,10 +2841,10 @@ ${details}` : message);
       showModal({
         closeOnClickOutside: false,
         className: "swal-user",
-        title: `执行ASF指令(${command})失败！请检查ASF配置是否正确！`,
+        title: `Failed to execute ASF command (${command})! Please check your ASF settings.`,
         text: text || String(error ?? status),
         icon: "error",
-        buttons: { confirm: "关闭" }
+        buttons: { confirm: "Close" }
       });
     });
   }
@@ -2862,7 +2861,7 @@ ${details}` : message);
     return showModal({ className: "swal-user", closeOnClickOutside: false, ...options });
   }
   function showCountryError(title) {
-    void showSwalMessage({ title, icon: "error", closeOnClickOutside: true, buttons: { confirm: "关闭" } });
+    void showSwalMessage({ title, icon: "error", closeOnClickOutside: true, buttons: { confirm: "Close" } });
   }
   function htmlToElement3(html) {
     const template = document.createElement("template");
@@ -2943,13 +2942,13 @@ ${details}` : message);
     return htmlToElement3(`
     <div id="registerkey_examples_text">
       <div class="notice_box_content" id="unusedKeyArea">
-        <b>未使用的Key：</b><br>
+        <b>Unused Keys:</b><br>
         <div><ol id="unusedKeys" align="left"></ol></div>
       </div>
       <div class="table-responsive table-condensed">
         <table class="table table-hover hclonely">
-          <caption><h2>激活记录</h2></caption>
-          <thead><tr><th>No.</th><th>Key</th><th>结果</th><th>详情</th><th>Sub</th></tr></thead>
+          <caption><h2>Redemption Log</h2></caption>
+          <thead><tr><th>No.</th><th>Key</th><th>Result</th><th>Details</th><th>Sub</th></tr></thead>
           <tbody></tbody>
         </table>
       </div><br>
@@ -2958,7 +2957,7 @@ ${details}` : message);
   }
   function webRedeem(keysCsv) {
     const redeemContent = createRedeemContent();
-    showSwalMessage({ title: "正在获取sessionID...", buttons: { confirm: "关闭" } });
+    showSwalMessage({ title: "Fetching sessionID...", buttons: { confirm: "Close" } });
     if (!getSteamSessionID()) {
       handleNoSession(keysCsv, redeemContent);
       return;
@@ -2972,9 +2971,9 @@ ${details}` : message);
     }).then(async (response) => {
       if ((response.response?.finalUrl ?? "").includes("login") && !await updateStoreAuth()) {
         showSwalMessage({
-          title: "请先登录steam！",
+          title: "Please log in to Steam first!",
           icon: "warning",
-          buttons: { confirm: "登录", cancel: "关闭" }
+          buttons: { confirm: "Log In", cancel: "Close" }
         }).then((value) => {
           if (value) window.open("https://store.steampowered.com/login/", "_blank");
         });
@@ -2982,23 +2981,23 @@ ${details}` : message);
         setSteamSessionID(response.text?.match(/g_sessionID = "(.+?)";/)?.[1] || "");
         showRedeemDialog(keysCsv, redeemContent);
       } else {
-        showSwalMessage({ title: "获取sessionID失败！", icon: "error", buttons: { confirm: "关闭" } });
+        showSwalMessage({ title: "Failed to get sessionID!", icon: "error", buttons: { confirm: "Close" } });
       }
     });
   }
   function showRedeemDialog(keysCsv, redeemContent) {
     setRedeemRenderRoot(redeemContent);
     showSwalMessage({
-      title: "正在激活steam key...",
+      title: "Redeeming Steam keys...",
       content: redeemContent,
-      buttons: { confirm: "提取未使用key", cancel: "关闭" }
+      buttons: { confirm: "Copy Unused Keys", cancel: "Close" }
     }).then((value) => {
       const modalContent = document.querySelector(".rh-modal-content");
       const textareaValue = modalContent?.querySelector("textarea")?.value || "";
       GM_setValue("history", [modalContent?.innerHTML || "", textareaValue]);
       if (value) {
         GM_setClipboard(extractSteamKeys(redeemContent.querySelector("#unusedKeys")?.textContent || "").join(","));
-        showSwalMessage({ title: "复制成功！", icon: "success" });
+        showSwalMessage({ title: "Copied!", icon: "success" });
       }
       clearRedeemRenderRoot(redeemContent);
     });
@@ -3021,8 +3020,8 @@ ${details}` : message);
         window.open("https://store.steampowered.com/account/licenses/", "_self");
       } else {
         showModal({
-          title: "全部激活完成，是否前往账户页面查看结果？",
-          buttons: { cancel: "取消", confirm: "确定" }
+          title: "All SUBs activated! Open your account licenses page to view results?",
+          buttons: { cancel: "Cancel", confirm: "OK" }
         }).then((value) => {
           if (value) window.open("https://store.steampowered.com/account/licenses/", "_blank");
         });
@@ -3033,10 +3032,10 @@ ${details}` : message);
       if (loaded >= total) {
         showCompletion();
       } else {
-        showModal("正在激活…", `进度：${loaded}/${total}.`);
+        showModal("Activating…", `Progress: ${loaded}/${total}.`);
       }
     };
-    showModal("正在执行…", "请等待所有请求完成。 忽略所有错误，让它完成。");
+    showModal("Running…", "Please wait for all requests to finish. Ignore any errors until completion.");
     freePackages.forEach((packageText) => {
       const packageId = Number.parseInt(packageText, 10);
       if (ownedPackages[packageId]) {
@@ -3066,12 +3065,12 @@ ${details}` : message);
     void fetchCartData().then((cartData) => {
       const { currentArea, areas } = parseCartData(cartData);
       if (!currentArea || !areas || areas.length < 2) {
-        showSwalMessage({ title: "需要挂相应地区的梯子！", icon: "warning" });
+        showSwalMessage({ title: "A VPN/proxy for the target region is required!", icon: "warning" });
         return;
       }
       showCountryChangeDialog(currentArea, areas);
-    }).catch(() => showCountryError("获取当前国家/地区失败！"));
-    showSwalMessage({ title: "正在获取当前国家/地区...", icon: "info" });
+    }).catch(() => showCountryError("Failed to get current country/region!"));
+    showSwalMessage({ title: "Fetching current country/region...", icon: "info" });
   }
   function fetchCartData() {
     return request({ url: "https://store.steampowered.com/cart/", method: "GET" }).then((response) => {
@@ -3105,11 +3104,11 @@ ${details}` : message);
     content.className = "rh-country-picker";
     const hint = document.createElement("p");
     hint.className = "rh-country-picker-hint";
-    hint.textContent = "选择目标国家/地区后立即切换。";
+    hint.textContent = "Select a target country/region to switch immediately.";
     const options = document.createElement("div");
     options.className = "rh-country-options";
     options.setAttribute("role", "radiogroup");
-    options.setAttribute("aria-label", "目标国家/地区（选择后立即切换）");
+    options.setAttribute("aria-label", "Target country/region (switches immediately on selection)");
     content.append(hint, options);
     areas.forEach((area) => {
       const label = document.createElement("label");
@@ -3129,20 +3128,20 @@ ${details}` : message);
       if (radio.checked) {
         const badge = document.createElement("span");
         badge.className = "rh-country-badge";
-        badge.textContent = "当前";
+        badge.textContent = "Current";
         label.appendChild(badge);
       }
       options.appendChild(label);
     });
     showSwalMessage({
       closeOnClickOutside: false,
-      title: `当前国家/地区：${currentArea}`,
+      title: `Current Country/Region: ${currentArea}`,
       content,
-      buttons: { confirm: "关闭" }
+      buttons: { confirm: "Close" }
     });
   }
   async function changeCountry(country) {
-    void showSwalMessage({ icon: "info", title: "正在更换国家/地区...", buttons: { confirm: "关闭" } });
+    void showSwalMessage({ icon: "info", title: "Changing country/region...", buttons: { confirm: "Close" } });
     const response = await request({
       url: "https://store.steampowered.com/country/setcountry",
       method: "POST",
@@ -3150,35 +3149,35 @@ ${details}` : message);
       headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" }
     });
     if (!response.ok) {
-      showCountryError("更换失败！");
+      showCountryError("Failed to change country/region!");
       return;
     }
     const cart = await fetchCartData().then(parseCartData).catch(() => null);
     if (!cart?.currentArea) {
-      showCountryError("获取当前国家/地区失败！");
+      showCountryError("Failed to get current country/region!");
       return;
     }
     const { currentArea, areas } = cart;
     if (currentArea !== country) {
-      showCountryError("更换失败！");
+      showCountryError("Failed to change country/region!");
       return;
     }
-    await showSwalMessage({ title: "更换成功！", icon: "success" });
+    await showSwalMessage({ title: "Country/region changed successfully!", icon: "success" });
     showCountryChangeDialog(currentArea, areas ?? []);
   }
 
   // src/modules/steam/redeem.ts
   var FAILURE_DETAILS = {
-    14: "无效激活码",
-    15: "重复激活",
-    53: "次数上限",
-    13: "地区限制",
-    9: "已拥有",
-    24: "缺少主游戏",
-    36: "需要PS3?",
-    50: "这是充值码"
+    14: "Invalid key",
+    15: "Duplicate key",
+    53: "Rate limited",
+    13: "Region locked",
+    9: "Already owned",
+    24: "Missing base game",
+    36: "Requires PS3?",
+    50: "Steam Wallet code"
   };
-  var UNUSED_KEY_REASONS = ["次数上限", "地区限制", "已拥有", "缺少主游戏", "其他错误", "未知错误", "网络错误或超时"];
+  var UNUSED_KEY_REASONS = ["Rate limited", "Region locked", "Already owned", "Missing base game", "Other error", "Unknown error", "Network error or timeout"];
   var AUTO_DIVIDE_NUM = 9;
   var WAITING_SECONDS = 20;
   var state = {
@@ -3190,14 +3189,14 @@ ${details}` : message);
     sessionID: ""
   };
   var texts = {
-    fail: "失败",
-    success: "成功",
-    network: "网络错误或超时",
-    line: "——",
+    fail: "Failed",
+    success: "Success",
+    network: "Network error or timeout",
+    line: "—",
     nothing: "",
-    others: "其他错误",
-    redeeming: "激活中",
-    waiting: "等待中"
+    others: "Other error",
+    redeeming: "Redeeming",
+    waiting: "Waiting"
   };
   function getSessionID() {
     if (state.sessionID) return state.sessionID;
@@ -3248,7 +3247,7 @@ ${details}` : message);
   function createSubCell(subId, subName) {
     const cell = document.createElement("td");
     if (subId === 0) {
-      cell.textContent = "——";
+      cell.textContent = "—";
       return cell;
     }
     const code = document.createElement("code");
@@ -3297,7 +3296,7 @@ ${details}` : message);
     const row = document.createElement("tr");
     row.append(createCell("td", String(state.keyCount), "nobr"));
     row.append(createCell("td", `<code>${key}</code>`, "nobr"));
-    const waitCell = createCell("td", `${texts.waiting} (${WAITING_SECONDS}秒)...`);
+    const waitCell = createCell("td", `${texts.waiting} (${WAITING_SECONDS}s)...`);
     waitCell.colSpan = 3;
     row.append(waitCell);
     tbody()?.prepend(row);
@@ -3417,7 +3416,7 @@ ${details}` : message);
   }
   function copyUnusedKeys() {
     GM_setClipboard(extractSteamKeys(queryRedeemRoot("#unusedKeys")?.textContent || "").join(","));
-    showModal({ title: "复制成功！", icon: "success" });
+    showModal({ title: "Copied!", icon: "success" });
   }
   function toggleUnusedKeyArea() {
     if (!state.popupFlow) {
@@ -3436,14 +3435,14 @@ ${details}` : message);
     if (examples) {
       examples.innerHTML = `
       <div class="notice_box_content" id="unusedKeyArea" style="display: none">
-        <b>未使用的Key：</b>
-        <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" id="copyUnuseKey"><span>提取未使用key</span></a><br>
+        <b>Unused Keys:</b>
+        <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" id="copyUnuseKey"><span>Copy Unused Keys</span></a><br>
         <div><ol id="unusedKeys"></ol></div>
       </div>
       <div class="table-responsive table-condensed">
         <table class="table table-hover" style="display: none">
-          <caption><h2>激活记录</h2></caption>
-          <thead><tr><th>No.</th><th>Key</th><th>结果</th><th>详情</th><th>Sub</th></tr></thead>
+          <caption><h2>Redemption Log</h2></caption>
+          <thead><tr><th>No.</th><th>Key</th><th>Result</th><th>Details</th><th>Sub</th></tr></thead>
           <tbody></tbody>
         </table>
       </div><br>`;
@@ -3451,7 +3450,7 @@ ${details}` : message);
     }
     const inputBox = document.querySelector(".registerkey_input_box_text")?.parentElement;
     inputBox?.style.setProperty("float", "none");
-    inputBox?.insertAdjacentHTML("beforeend", '<textarea class="form-control" rows="3" id="inputKey" placeholder="支持批量激活，可以把整个网页文字复制过来&#10;若一次激活的Key的数量超过9个则会自动分批激活（等待20秒）&#10;激活多个SUB时每个SUB之间用英文逗号隔开" style="margin: 3px 0px 0px; width: 525px; height: 102px;"></textarea><br>');
+    inputBox?.insertAdjacentHTML("beforeend", '<textarea class="form-control" rows="3" id="inputKey" placeholder="Supports batch redemption — you can paste text from an entire page&#10;More than 9 keys will be redeemed in batches automatically (20s delay)&#10;Separate multiple SUBs with commas" style="margin: 3px 0px 0px; width: 525px; height: 102px;"></textarea><br>');
     const keyFromUrl = new URL(window.location.href).searchParams.get("key");
     if (keyFromUrl) {
       const input = document.querySelector("#inputKey");
@@ -3463,9 +3462,9 @@ ${details}` : message);
     const registerButton = document.querySelector("#register_btn");
     registerButton?.parentElement?.style.setProperty("margin", "10px 0");
     registerButton?.parentElement?.insertAdjacentHTML("beforeend", `
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemKey"><span>激活key</span></a> &nbsp;&nbsp;
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemSub"><span>激活sub</span></a> &nbsp;&nbsp;
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="changeCountry"><span>更换国家/地区</span></a> &nbsp;&nbsp;`);
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemKey"><span>Redeem Keys</span></a> &nbsp;&nbsp;
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="redeemSub"><span>Redeem SUBs</span></a> &nbsp;&nbsp;
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="margin-left:0" id="changeCountry"><span>Change Country/Region</span></a> &nbsp;&nbsp;`);
     registerButton?.remove();
     document.querySelector("#copyUnuseKey")?.addEventListener("click", copyUnusedKeys);
     document.querySelector("#redeemKey")?.addEventListener("click", () => redeemKeys());
@@ -3490,13 +3489,13 @@ ${details}` : message);
     void navigator.clipboard?.writeText(productKey).catch(() => void 0);
     if (/^([\w\W]*)?([\d\w]{5}(-[\d\w]{5}){2}(\r|,|，)?){1,}/.test(productKey)) {
       if (!document.querySelector("div.rh-modal-overlay")) {
-        showModal({ title: "检测到神秘key,是否激活？", icon: "success", buttons: { confirm: "激活", cancel: "取消" } }).then((value) => {
+        showModal({ title: "Steam key detected. Redeem now?", icon: "success", buttons: { confirm: "Redeem", cancel: "Cancel" } }).then((value) => {
           if (value) registerSteamKeys(productKey);
         });
       }
     } else if ((/^![\w\d]+\s+asf\s+.+/gi.test(productKey) || /^!ALA\s+.+/gi.test(productKey)) && setting.asf) {
       if (!document.querySelector("div.rh-modal-overlay")) {
-        showModal({ closeOnClickOutside: false, className: "swal-user", title: "检测到您复制了以下ASF指令，是否执行？", text: productKey, buttons: { confirm: "执行", cancel: "取消" } }).then((value) => {
+        showModal({ closeOnClickOutside: false, className: "swal-user", title: "Detected copied ASF command. Execute it?", text: productKey, buttons: { confirm: "Execute", cancel: "Cancel" } }).then((value) => {
           if (value) asfRedeem(productKey);
         });
       }
@@ -3505,8 +3504,8 @@ ${details}` : message);
   function bindSelectListener() {
     const icon = document.createElement("div");
     icon.className = "icon-div";
-    icon.title = "激活";
-    icon.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABsFBMVEVHcEz9/f3+/v8Tdaf///8LGTP+/v4NPWX+/v8GGDj8/f4OGzX///////////8ZJ1ALJ0oNGzf+/v4mOGXX2+T8/f3z9vkPH0UjMFj5+fr///8NGzMJG0ERHS8SKEgXW40Ubp8WY5Ula5ePnrb3+PlnhKUfQ3Q3R3C2vMvt8PRcZH7///8TgrMTgbITfa4YNmcPHDT///8JGj0HGT2rucxGWYJ0g6H///9aZYbGy9jFyNQhL1TO0dp5lbOTma39/f7///+Sl6br7O6SlqT///////8UY5UUY5UJGTgTc6QThLUTfa8VToETdKYQK1sRK1sUWowUY5X///+mq7tlc5MzWX7Mztl5gZuytcJPV3AjL08iLlEUTYAUPXATK10Tfa4FO3IVToHEz9wAL2fj5+5GUG4JFz1mbIC8wMsFFzYFGDwHGkILGTIJG0cLHUoFGD8RJFMUU4YUN2kOIE4TSHsUYJMUbqAUQnUVTYAQLWEUWowUPG8SKFoTZ5kRHDATfq8Tdqf///8IIFQUaJkeWYrA0N4JMmgHQndAc5wJTYIIVooGXpNllrdchanT3ui2xtaZV9eJAAAAaXRSTlMAj/j97/vmAtD8xzncwJvwJay59uHd/ObqgnBtlpgLPfz8Femx+/7s0vitXqVLf53k3VmE9fDr59vaxLSY/qmGRnxeXjI/lGy5MLbr+8A/cPuiqLzgfLHJhJfN17bjr6z8xfmu9cH4cHitMXlOAAACjUlEQVQ4y2XTh1faQBgA8IMGQqCiGPaQAgUE3OLeFTfurR120SYkAQSrQUABUSyOf7l3kQC+/i7JfXff9/Ly4DsAXuA4AG0qi02jsVlUbS/rRnCpsvXkqnpsKmGrnsZBy2KOyTGyHBrooWlpeAkMLAzDyBiRDIayvloFnKwMJSOoKgJGsghD9YsVOLASBEE3pKtz/8t34MBCEXQddbQ7O/trjKAiVB96BY630I2ow1BobjoUmjXQdAR+KRyL0Ug0VhWlD+c+jBkMxzNzM3BXgwrWog1oYyBgODr47adnpv2xSBT+HkDDRlgxz9H+wM/jgNkc8BvNBzGWtQLgNLAcy8JbGLFJs3HSZDJNmQzjpmaWM7SBviRXk2SbxyXGSQkCI1jAqUB/Mp6sYbfV6mGvWq2W7JOSPQ7urIPuJBsXccNbkNG7t7cf397aQQkrMLUPZLh4JoMushV5P0yS3vatUbSV+QwkytaRQbJQ4DOFwqiySQnBR1PTKAnTPCyY0ikUSoVrgPcOjihE2vYdPnPK8yTfDczytwKtbsQVhHOvTqcd4Hn+VMCvg2lM3itHMK3LMyiXD/UGPbeXkFBwuQacrh8Yhg1hiM8TxHxu/vT8UvQJtud3j/ubVKCXTrix8O15Xaob/hf21MlJOZiX5qXSvHvi+Tacqgmn7Kgfvl6E7+58ped8vpTyTdwlLkThi49CP9gTiZv7R/1juXxTerpPNEINA6/d9Eb6/kH/VNKXbtJ1G+kFsSk3zxyOv46Hh3KlclbjOJsHYleDzWKxmK1UskUkixSzxfnGc9f1DvkjQvHCq6OHL61eX1+/qYLR6tKrw4lKOr+sXFWtdNj/O99wiTs7uzqWlzu6Op14Pf0P2PD9NrHDeWsAAAAASUVORK5CYII=" class="icon-img" alt="激活图标">';
+    icon.title = "Redeem";
+    icon.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAABsFBMVEVHcEz9/f3+/v8Tdaf///8LGTP+/v4NPWX+/v8GGDj8/f4OGzX///////////8ZJ1ALJ0oNGzf+/v4mOGXX2+T8/f3z9vkPH0UjMFj5+fr///8NGzMJG0ERHS8SKEgXW40Ubp8WY5Ula5ePnrb3+PlnhKUfQ3Q3R3C2vMvt8PRcZH7///8TgrMTgbITfa4YNmcPHDT///8JGj0HGT2rucxGWYJ0g6H///9aZYbGy9jFyNQhL1TO0dp5lbOTma39/f7///+Sl6br7O6SlqT///////8UY5UUY5UJGTgTc6QThLUTfa8VToETdKYQK1sRK1sUWowUY5X///+mq7tlc5MzWX7Mztl5gZuytcJPV3AjL08iLlEUTYAUPXATK10Tfa4FO3IVToHEz9wAL2fj5+5GUG4JFz1mbIC8wMsFFzYFGDwHGkILGTIJG0cLHUoFGD8RJFMUU4YUN2kOIE4TSHsUYJMUbqAUQnUVTYAQLWEUWowUPG8SKFoTZ5kRHDATfq8Tdqf///8IIFQUaJkeWYrA0N4JMmgHQndAc5wJTYIIVooGXpNllrdchanT3ui2xtaZV9eJAAAAaXRSTlMAj/j97/vmAtD8xzncwJvwJay59uHd/ObqgnBtlpgLPfz8Femx+/7s0vitXqVLf53k3VmE9fDr59vaxLSY/qmGRnxeXjI/lGy5MLbr+8A/cPuiqLzgfLHJhJfN17bjr6z8xfmu9cH4cHitMXlOAAACjUlEQVQ4y2XTh1faQBgA8IMGQqCiGPaQAgUE3OLeFTfurR120SYkAQSrQUABUSyOf7l3kQC+/i7JfXff9/Ly4DsAXuA4AG0qi02jsVlUbS/rRnCpsvXkqnpsKmGrnsZBy2KOyTGyHBrooWlpeAkMLAzDyBiRDIayvloFnKwMJSOoKgJGsghD9YsVOLASBEE3pKtz/8t34MBCEXQddbQ7O/trjKAiVB96BY630I2ow1BobjoUmjXQdAR+KRyL0Ug0VhWlD+c+jBkMxzNzM3BXgwrWog1oYyBgODr47adnpv2xSBT+HkDDRlgxz9H+wM/jgNkc8BvNBzGWtQLgNLAcy8JbGLFJs3HSZDJNmQzjpmaWM7SBviRXk2SbxyXGSQkCI1jAqUB/Mp6sYbfV6mGvWq2W7JOSPQ7urIPuJBsXccNbkNG7t7cf397aQQkrMLUPZLh4JoMushV5P0yS3vatUbSV+QwkytaRQbJQ4DOFwqiySQnBR1PTKAnTPCyY0ikUSoVrgPcOjihE2vYdPnPK8yTfDczytwKtbsQVhHOvTqcd4Hn+VMCvg2lM3itHMK3LMyiXD/UGPbeXkFBwuQacrh8Yhg1hiM8TxHxu/vT8UvQJtud3j/ubVKCXTrix8O15Xaob/hf21MlJOZiX5qXSvHvi+Tacqgmn7Kgfvl6E7+58ped8vpTyTdwlLkThi49CP9gTiZv7R/1juXxTerpPNEINA6/d9Eb6/kH/VNKXbtJ1G+kFsSk3zxyOv46Hh3KlclbjOJsHYleDzWKxmK1UskUkixSzxfnGc9f1DvkjQvHCq6OHL61eX1+/qYLR6tKrw4lKOr+sXFWtdNj/O99wiTs7uzqWlzu6Op14Pf0P2PD9NrHDeWsAAAAASUVORK5CYII=" class="icon-img" alt="Redeem icon">';
     document.documentElement.append(icon);
     document.addEventListener("selectionchange", () => {
       if (!window.getSelection()?.toString()?.trim()) icon.style.display = "none";
@@ -3632,7 +3631,7 @@ table.hclonely .rh-modal-button { padding: 5px; }
       if (error.message?.includes("TrustedHTML")) {
         return;
       }
-      showModal("AuTo Redeem Steamkey脚本执行出错，详情请查看控制台！", error.stack, "error");
+      showModal("RedeemHelper Steam module encountered an error. Check the console for details!", error.stack, "error");
     }
   }
   function openSteamSettings() {
@@ -3655,10 +3654,10 @@ table.hclonely .rh-modal-button { padding: 5px; }
   function initSteamLicensesPage() {
     document.querySelector("h2.pageheader")?.parentElement?.insertAdjacentHTML("beforeend", `
     <div style="float: left;">
-      <textarea class="registerkey_input_box_text" rows="1" name="product_key" id="gameSub" placeholder="输入SUB,多个SUB之间用英文逗号连接" style="margin: 3px 0px 0px; width: 400px; height: 15px;background-color:#102634; padding: 6px 18px 6px 18px; font-weight:bold; color:#fff;"></textarea> &nbsp;
+      <textarea class="registerkey_input_box_text" rows="1" name="product_key" id="gameSub" placeholder="Enter SUBs (comma-separated for multiple)" style="margin: 3px 0px 0px; width: 400px; height: 15px;background-color:#102634; padding: 6px 18px 6px 18px; font-weight:bold; color:#fff;"></textarea> &nbsp;
     </div>
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="width: 95px; height: 30px;" id="buttonSUB"><span>激活SUB</span></a>
-    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="width: 125px; height: 30px;margin-left:5px" id="changeCountry-account"><span>更改国家/地区</span></a>`);
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="min-width: 95px; height: 30px;" id="buttonSUB"><span>Redeem SUBs</span></a>
+    <a tabindex="300" class="btnv6_blue_hoverfade btn_medium" style="min-width: 125px; height: 30px;margin-left:5px" id="changeCountry-account"><span>Change Country/Region</span></a>`);
     document.querySelector("#buttonSUB")?.addEventListener("click", () => redeemSub());
     document.querySelector("#changeCountry-account")?.addEventListener("click", changeStoreCountryFlow);
     if (/https?:\/\/store\.steampowered\.com\/account\/licenses\/\?sub=([\d]+,)+/.test(window.location.href)) {
@@ -3669,7 +3668,7 @@ table.hclonely .rh-modal-button { padding: 5px; }
     if (!/https?:\/\/store\.steampowered\.com\//.test(window.location.href)) return;
     const accountPulldown = document.querySelector("#account_pulldown");
     if (!accountPulldown || document.querySelector("#changeCountry")) return;
-    accountPulldown.insertAdjacentHTML("beforebegin", '<span id="changeCountry" style="cursor:pointer;display:inline-block;padding-left:4px;line-height:25px" class="global_action_link persona_name_text_content">更改国家/地区 |</span>');
+    accountPulldown.insertAdjacentHTML("beforebegin", '<span id="changeCountry" style="cursor:pointer;display:inline-block;padding-left:4px;line-height:25px" class="global_action_link persona_name_text_content">Change Country/Region |</span>');
     document.querySelector("#changeCountry")?.addEventListener("click", changeStoreCountryFlow);
   }
   function redeemAllPageKeys() {
@@ -3681,7 +3680,7 @@ table.hclonely .rh-modal-button { padding: 5px; }
     button.className = "btn btn-default";
     button.style.display = "none";
     button.style.zIndex = "9999";
-    button.textContent = "激活本页面所有key(共0个)";
+    button.textContent = "Redeem all keys on this page (0)";
     div.append(button);
     document.body.append(div);
     let previousKeyList = "";
@@ -3692,13 +3691,13 @@ table.hclonely .rh-modal-button { padding: 5px; }
         if (previousKeyList !== keyList) {
           previousKeyList = keyList;
           button.dataset.key = keyList;
-          button.textContent = `激活本页面所有key(共${keys.length}个)`;
+          button.textContent = `Redeem all keys on this page (${keys.length})`;
           button.style.display = "block";
         }
       } else if (button.style.display === "block") {
         previousKeyList = "";
         button.style.display = "none";
-        button.textContent = "激活本页面所有key(共0个)";
+        button.textContent = "Redeem all keys on this page (0)";
       }
     }, 1e3);
     button.addEventListener("click", () => registerSteamKeys(button.dataset.key || ""));
@@ -3713,22 +3712,22 @@ table.hclonely .rh-modal-button { padding: 5px; }
       handler();
     };
     if (handlers.onOpenSettings) {
-      GM_registerMenuCommand("⚙Steam设置", wrapMenuHandler(handlers.onOpenSettings));
+      GM_registerMenuCommand("⚙ Steam Settings", wrapMenuHandler(handlers.onOpenSettings));
     }
     if (handlers.onSteamASF) {
-      GM_registerMenuCommand("执行ASF指令", wrapMenuHandler(handlers.onSteamASF));
+      GM_registerMenuCommand("Run ASF Command", wrapMenuHandler(handlers.onSteamASF));
     }
     if (handlers.onIGBatch) {
-      GM_registerMenuCommand("入库所有IndieGala链接", wrapMenuHandler(handlers.onIGBatch));
+      GM_registerMenuCommand("Add All IndieGala Links", wrapMenuHandler(handlers.onIGBatch));
     }
     if (handlers.onItchExtract) {
-      GM_registerMenuCommand("入库所有ItchIo链接", wrapMenuHandler(handlers.onItchExtract));
+      GM_registerMenuCommand("Claim All itch.io Links", wrapMenuHandler(handlers.onItchExtract));
     }
     if (handlers.onSetItchLinkageCode) {
-      GM_registerMenuCommand("输入Itch联动码", wrapMenuHandler(handlers.onSetItchLinkageCode));
+      GM_registerMenuCommand("Enter itch.io Linkage Code", wrapMenuHandler(handlers.onSetItchLinkageCode));
     }
     if (handlers.onGOGBatch) {
-      GM_registerMenuCommand("领取所有GOG链接", wrapMenuHandler(handlers.onGOGBatch));
+      GM_registerMenuCommand("Claim All GOG Links", wrapMenuHandler(handlers.onGOGBatch));
     }
   }
 

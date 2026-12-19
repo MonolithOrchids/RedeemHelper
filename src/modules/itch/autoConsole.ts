@@ -95,7 +95,7 @@ function saveRuntime(runtime: AutoClaimRuntime): void {
 
 function formatTime(timestamp: number | null): string {
   if (!timestamp) return '—';
-  return new Date(timestamp).toLocaleString('zh-CN', { hour12: false });
+  return new Date(timestamp).toLocaleString(undefined, { hour12: false });
 }
 
 function createHeartbeatWorker(onTick: () => void): Worker | null {
@@ -112,7 +112,7 @@ function createHeartbeatWorker(onTick: () => void): Worker | null {
 }
 
 const CONSOLE_CSS = `
-  :host{all:initial;display:block;min-height:100vh;color-scheme:light;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#172033}
+  :host{all:initial;display:block;min-height:100vh;color-scheme:light;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:#172033}
   *{box-sizing:border-box}
   button,input{font:inherit}
   .app{min-height:100vh;background:#f3f6fb;padding:24px}
@@ -147,25 +147,25 @@ export function mountItchAutoConsole(): void {
   shadow.innerHTML = `
     <style>${CONSOLE_CSS}</style>
     <main class="app"><div class="shell">
-      <header class="header"><div><h1>itch.io 自动领取控制台</h1><div class="subtitle">并发采集免费列表，顺序领取 itch.io 游戏</div></div><div class="status"><i class="dot"></i><span data-status>未启动</span></div></header>
+      <header class="header"><div><h1>itch.io Auto-Claim Console</h1><div class="subtitle">Concurrently fetch free game lists and sequentially claim itch.io games</div></div><div class="status"><i class="dot"></i><span data-status>Not Started</span></div></header>
       <div class="grid">
-        <section class="card"><h2 class="card-title">参数配置</h2>
-          <div class="field"><span class="label">站点（可多选）</span><div class="sites" data-sites></div></div>
-          <label class="field"><span class="label">循环间隔</span><span class="interval-row"><input class="interval" data-interval type="number" min="0.1" step="0.1"><span>小时</span></span></label>
-          <div class="field"><div class="switch-row"><span class="label" style="margin:0">页面保活</span><label class="switch"><input data-keepalive type="checkbox"><span class="slider"></span></label></div><div class="hint">使用屏幕唤醒锁、Worker 心跳和恢复补跑尽可能避免休眠；浏览器关闭、系统休眠或强制丢弃标签页时无法保证运行。</div><div class="browser-tip">建议同时打开浏览器的“设置 → 性能”，在“始终保持这些网站处于活动状态”或“永不让这些站点进入休眠”中添加当前站点：<code data-current-site></code><button class="copy-site" data-copy-site>复制站点</button></div></div>
-          <div class="actions"><button class="btn primary" data-start>启动自动领取</button><button class="btn secondary" data-run-once>立即执行一次</button></div>
-          <div class="keepalive"><span>Wake Lock</span><span data-wake>未启用</span><span>Worker 心跳</span><span data-heartbeat>未启动</span><span>页面状态</span><span data-visibility>前台</span><span>最近心跳</span><span data-heartbeat-time>—</span><span>临时资源</span><span data-resource>已清理</span></div>
+        <section class="card"><h2 class="card-title">Settings</h2>
+          <div class="field"><span class="label">Source Sites (multi-select)</span><div class="sites" data-sites></div></div>
+          <label class="field"><span class="label">Cycle Interval</span><span class="interval-row"><input class="interval" data-interval type="number" min="0.1" step="0.1"><span>hours</span></span></label>
+          <div class="field"><div class="switch-row"><span class="label" style="margin:0">Page Keep-Alive</span><label class="switch"><input data-keepalive type="checkbox"><span class="slider"></span></label></div><div class="hint">Uses Screen Wake Lock, a Worker heartbeat, and catch-up runs to avoid sleep; cannot guarantee execution if the browser closes, the system sleeps, or the tab is discarded.</div><div class="browser-tip">Tip: Open browser "Settings → Performance" and add this site to "Always keep these sites active" (or "Never put these sites to sleep"): <code data-current-site></code><button class="copy-site" data-copy-site>Copy Site</button></div></div>
+          <div class="actions"><button class="btn primary" data-start>Start Auto-Claim</button><button class="btn secondary" data-run-once>Run Once Now</button></div>
+          <div class="keepalive"><span>Wake Lock</span><span data-wake>Disabled</span><span>Worker Heartbeat</span><span data-heartbeat>Not Started</span><span>Page State</span><span data-visibility>Foreground</span><span>Last Heartbeat</span><span data-heartbeat-time>—</span><span>Temp Resources</span><span data-resource>Cleared</span></div>
         </section>
-        <section class="card"><div class="log-head"><h2 class="card-title" style="margin:0">运行统计</h2><span data-log-count>日志 0 / ${MAX_LOG_ENTRIES}</span></div>
-          <div class="times"><span>上次执行：<b data-last-run>—</b></span><span>下次执行：<b data-next-run>—</b></span></div>
+        <section class="card"><div class="log-head"><h2 class="card-title" style="margin:0">Run Statistics</h2><span data-log-count>Logs 0 / ${MAX_LOG_ENTRIES}</span></div>
+          <div class="times"><span>Last run: <b data-last-run>—</b></span><span>Next run: <b data-next-run>—</b></span></div>
           <div class="stats">
-            <div class="stat"><b data-stat="cycles">0</b><span>运行轮次</span></div><div class="stat"><b data-stat="sources">0/0</b><span>来源成功/失败</span></div>
-            <div class="stat"><b data-stat="rawLinks">0</b><span>原始链接</span></div><div class="stat"><b data-stat="uniqueLinks">0</b><span>去重后</span></div>
-            <div class="stat"><b data-stat="pending">0</b><span>本轮待入库（去除已拥有，需配合<a href="https://github.com/HCLonely/Game-library-check" target="_blank">游戏库检测脚本</a>）</span></div>
-            <div class="stat"><b data-stat="claimed">0</b><span>新领取</span></div><div class="stat"><b data-stat="owned">0</b><span>已拥有</span></div>
-            <div class="stat"><b data-stat="expired">0</b><span>已失效</span></div><div class="stat"><b data-stat="failed">0</b><span>失败/需登录/未知</span></div>
+            <div class="stat"><b data-stat="cycles">0</b><span>Cycles</span></div><div class="stat"><b data-stat="sources">0/0</b><span>Sources OK/Failed</span></div>
+            <div class="stat"><b data-stat="rawLinks">0</b><span>Raw Links</span></div><div class="stat"><b data-stat="uniqueLinks">0</b><span>Deduplicated</span></div>
+            <div class="stat"><b data-stat="pending">0</b><span>Pending This Cycle (unowned only; requires <a href="https://github.com/HCLonely/Game-library-check" target="_blank">Game-Library-check</a>)</span></div>
+            <div class="stat"><b data-stat="claimed">0</b><span>Newly Claimed</span></div><div class="stat"><b data-stat="owned">0</b><span>Already Owned</span></div>
+            <div class="stat"><b data-stat="expired">0</b><span>Expired</span></div><div class="stat"><b data-stat="failed">0</b><span>Failed/Login/Unknown</span></div>
           </div>
-          <div class="log-head"><h2 class="card-title" style="margin:0">详细日志</h2><div class="log-actions"><button class="mini" data-clear>清空日志</button><button class="mini" data-copy>复制日志</button></div></div>
+          <div class="log-head"><h2 class="card-title" style="margin:0">Detailed Logs</h2><div class="log-actions"><button class="mini" data-clear>Clear Logs</button><button class="mini" data-copy>Copy Logs</button></div></div>
           <div class="logs" data-logs></div>
         </section>
       </div>
@@ -176,7 +176,7 @@ export function mountItchAutoConsole(): void {
   document.body.removeAttribute('style');
   document.body.style.margin = '0';
   document.body.style.minWidth = '320px';
-  document.title = 'itch.io 自动领取控制台';
+  document.title = 'itch.io Auto-Claim Console';
 
   const config = loadConfig();
   let runtime = loadRuntime();
@@ -201,7 +201,7 @@ export function mountItchAutoConsole(): void {
     get<HTMLElement>('.dot').className = `dot${active ? ' running' : ''}${error ? ' error' : ''}`;
   };
   const updateRuntimeUi = (): void => {
-    startEl.textContent = runtime.running ? '停止自动领取' : '启动自动领取';
+    startEl.textContent = runtime.running ? 'Stop Auto-Claim' : 'Start Auto-Claim';
     startEl.classList.toggle('stop', runtime.running);
     setText('[data-last-run]', formatTime(runtime.lastRunAt));
     setText('[data-next-run]', formatTime(runtime.nextRunAt));
@@ -221,38 +221,38 @@ export function mountItchAutoConsole(): void {
     logEntries.push(entry);
     const row = document.createElement('div');
     row.className = `log ${entry.level}`;
-    const time = new Date(entry.timestamp).toLocaleTimeString('zh-CN', { hour12: false });
+    const time = new Date(entry.timestamp).toLocaleTimeString(undefined, { hour12: false });
     row.textContent = `${time}  ${entry.level.toUpperCase().padEnd(7)} ${entry.message}${entry.details ? `  ${entry.details}` : ''}`;
     logsEl.append(row);
     while (logEntries.length > MAX_LOG_ENTRIES) logEntries.shift();
     while (logsEl.childElementCount > MAX_LOG_ENTRIES) logsEl.firstElementChild?.remove();
-    setText('[data-log-count]', `日志 ${logEntries.length} / ${MAX_LOG_ENTRIES}`);
+    setText('[data-log-count]', `Logs ${logEntries.length} / ${MAX_LOG_ENTRIES}`);
     logsEl.scrollTop = logsEl.scrollHeight;
   };
 
   const persistConfig = (): void => saveConfig(config);
-  const refreshVisibility = (): void => setText('[data-visibility]', document.hidden ? '后台' : '前台');
+  const refreshVisibility = (): void => setText('[data-visibility]', document.hidden ? 'Background' : 'Foreground');
 
   const requestWakeLock = async (): Promise<void> => {
     if (!config.keepAlive || document.hidden || wakeLock && !wakeLock.released) return;
     try {
       const wakeApi = (navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<WakeLockHandle> } }).wakeLock;
       if (!wakeApi) {
-        setText('[data-wake]', '浏览器不支持');
+        setText('[data-wake]', 'Unsupported');
         return;
       }
       wakeLock = await wakeApi.request('screen');
-      setText('[data-wake]', '已生效');
-      wakeLock.addEventListener('release', () => setText('[data-wake]', '已释放'), { once: true });
+      setText('[data-wake]', 'Active');
+      wakeLock.addEventListener('release', () => setText('[data-wake]', 'Released'), { once: true });
     } catch {
-      setText('[data-wake]', '申请失败');
+      setText('[data-wake]', 'Request Failed');
     }
   };
   const releaseWakeLock = async (): Promise<void> => {
     const current = wakeLock;
     wakeLock = null;
     if (current && !current.released) await current.release().catch(() => undefined);
-    setText('[data-wake]', config.keepAlive ? '已释放' : '未启用');
+    setText('[data-wake]', config.keepAlive ? 'Released' : 'Disabled');
   };
 
   const keepaliveRequest = async (): Promise<void> => {
@@ -260,21 +260,21 @@ export function mountItchAutoConsole(): void {
     if (Date.now() - lastKeepaliveRequestAt < KEEPALIVE_REQUEST_INTERVAL_MS) return;
     lastKeepaliveRequestAt = Date.now();
     const response = await request<string>({ url: config.sites[0], method: 'HEAD', timeout: 15_000 });
-    if (!response.ok) reporter({ timestamp: Date.now(), level: 'warning', message: '保活请求未成功', details: `${response.status} ${response.statusText}` });
+    if (!response.ok) reporter({ timestamp: Date.now(), level: 'warning', message: 'Keep-alive request failed', details: `${response.status} ${response.statusText}` });
   };
 
   const runCycle = async (scheduled: boolean): Promise<void> => {
     if (cycleActive || !config.sites.length) {
-      if (!config.sites.length) reporter({ timestamp: Date.now(), level: 'warning', message: '请至少选择一个来源站点' });
+      if (!config.sites.length) reporter({ timestamp: Date.now(), level: 'warning', message: 'Please select at least one source site' });
       return;
     }
 
     cycleActive = true;
     runOnceEl.disabled = true;
     startEl.disabled = scheduled;
-    setText('[data-resource]', '使用中');
-    updateStatus('正在采集来源站点', true);
-    reporter({ timestamp: Date.now(), level: 'info', message: `开始第 ${stats.cycles + 1} 轮自动领取` });
+    setText('[data-resource]', 'In Use');
+    updateStatus('Fetching source sites', true);
+    reporter({ timestamp: Date.now(), level: 'info', message: `Starting auto-claim cycle #${stats.cycles + 1}` });
 
     let allLinks: string[] = [];
     let queue: string[] = [];
@@ -286,38 +286,38 @@ export function mountItchAutoConsole(): void {
         if (!response.ok || !response.text) {
           stats.sourceFailed += 1;
           updateStats();
-          reporter({ timestamp: Date.now(), level: 'error', message: '来源站点请求失败', details: `${site} (${response.status} ${response.statusText})` });
+          reporter({ timestamp: Date.now(), level: 'error', message: 'Failed to fetch source site', details: `${site} (${response.status} ${response.statusText})` });
           return [];
         }
         const links = extractItchHrefs(response.text, site);
         stats.sourceSucceeded += 1;
         stats.rawLinks += links.length;
         updateStats();
-        reporter({ timestamp: Date.now(), level: 'success', message: `来源获取成功，发现 ${links.length} 条链接`, details: site });
+        reporter({ timestamp: Date.now(), level: 'success', message: `Source fetched successfully; found ${links.length} links`, details: site });
         return links;
       }));
 
       allLinks = sourceResults.flat();
-      updateStatus('正在处理链接', true);
+      updateStatus('Processing links', true);
       queue = await prepareItchRedeemQueue(allLinks, reporter);
       stats.uniqueLinks += queue.length;
       updateStats();
-      reporter({ timestamp: Date.now(), level: 'info', message: `链接处理完成：来源链接 ${allLinks.length}，入库队列 ${queue.length}` });
+      reporter({ timestamp: Date.now(), level: 'info', message: `Links processed: ${allLinks.length} source links, ${queue.length} queued` });
 
-      updateStatus('正在顺序领取', true);
+      updateStatus('Claiming sequentially', true);
       const batch = await redeemItchQueue(queue, reporter, (item, completed, total) => {
         stats.total += 1;
         if (item.status === 'login-required') stats.loginRequired += 1;
         else stats[item.status] += 1;
         updateStats();
-        updateStatus(`正在顺序领取 ${completed}/${total}`, true);
+        updateStatus(`Claiming sequentially ${completed}/${total}`, true);
       }, (remaining, removedOwned) => {
         stats.pending = remaining;
         updateStats();
         reporter({
           timestamp: Date.now(),
           level: 'info',
-          message: `联动过滤完成：去除已拥有 ${removedOwned} 个，实际需入库 ${remaining} 个`
+          message: `Linkage filter complete: skipped ${removedOwned} owned, ${remaining} left to claim`
         });
       });
       stats.cycles += 1;
@@ -330,33 +330,33 @@ export function mountItchAutoConsole(): void {
         runtime.nextRunAt = null;
         stopHeartbeat();
         void releaseWakeLock();
-        updateStatus('请先登录，任务已终止', false, true);
+        updateStatus('Login required; stopped', false, true);
       }
       reporter({
         timestamp: Date.now(),
         level: terminatedForLogin ? 'error' : 'success',
         message: terminatedForLogin
-          ? `检测到未登录，本轮及后续循环已终止；已处理 ${batch.total}/${queue.length}`
-          : `本轮完成：领取 ${batch.claimed}，已拥有 ${batch.owned}，失败 ${batch.failed + batch.unknown}`
+          ? `Detected logged-out state; stopped this cycle and future runs (${batch.total}/${queue.length} processed)`
+          : `Cycle complete: ${batch.claimed} claimed, ${batch.owned} owned, ${batch.failed + batch.unknown} failed`
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      reporter({ timestamp: Date.now(), level: 'error', message: '本轮执行异常', details: message });
-      updateStatus('执行异常', false, true);
+      reporter({ timestamp: Date.now(), level: 'error', message: 'Cycle execution error', details: message });
+      updateStatus('Execution Error', false, true);
     } finally {
       allLinks.length = 0;
       queue.length = 0;
       cycleActive = false;
       runOnceEl.disabled = false;
       startEl.disabled = false;
-      setText('[data-resource]', '已清理');
+      setText('[data-resource]', 'Cleared');
       if (terminatedForLogin) {
-        updateStatus('请先登录，任务已终止', false, true);
+        updateStatus('Login required; stopped', false, true);
       } else if (runtime.running && scheduled) {
         runtime.nextRunAt = Date.now() + config.intervalHours * 60 * 60_000;
-        updateStatus('等待下一轮', true);
+        updateStatus('Waiting for next cycle', true);
       } else if (!runtime.running) {
-        updateStatus('未启动');
+        updateStatus('Not Started');
       }
       saveRuntime(runtime);
       updateRuntimeUi();
@@ -366,8 +366,8 @@ export function mountItchAutoConsole(): void {
 
   const heartbeat = (): void => {
     const now = Date.now();
-    setText('[data-heartbeat]', '正常');
-    setText('[data-heartbeat-time]', new Date(now).toLocaleTimeString('zh-CN', { hour12: false }));
+    setText('[data-heartbeat]', 'Healthy');
+    setText('[data-heartbeat-time]', new Date(now).toLocaleTimeString(undefined, { hour12: false }));
     if (runtime.running && runtime.nextRunAt && now >= runtime.nextRunAt && !cycleActive) void runCycle(true);
     void keepaliveRequest();
   };
@@ -375,21 +375,21 @@ export function mountItchAutoConsole(): void {
     if (heartbeatWorker) return;
     heartbeatWorker = createHeartbeatWorker(heartbeat);
     if (!heartbeatWorker) {
-      setText('[data-heartbeat]', 'Worker 不可用');
+      setText('[data-heartbeat]', 'Worker Unavailable');
       return;
     }
-    setText('[data-heartbeat]', '正常');
+    setText('[data-heartbeat]', 'Healthy');
   };
   const stopHeartbeat = (): void => {
     heartbeatWorker?.terminate();
     heartbeatWorker = null;
-    setText('[data-heartbeat]', '未启动');
+    setText('[data-heartbeat]', 'Not Started');
     setText('[data-heartbeat-time]', '—');
   };
 
   const start = (resume: boolean): void => {
     if (!config.sites.length) {
-      reporter({ timestamp: Date.now(), level: 'warning', message: '请至少选择一个来源站点' });
+      reporter({ timestamp: Date.now(), level: 'warning', message: 'Please select at least one source site' });
       return;
     }
     saveConfig(config);
@@ -397,7 +397,7 @@ export function mountItchAutoConsole(): void {
     startHeartbeat();
     if (config.keepAlive) void requestWakeLock();
     if (resume && runtime.nextRunAt && runtime.nextRunAt > Date.now()) {
-      updateStatus('等待下一轮', true);
+      updateStatus('Waiting for next cycle', true);
     } else {
       runtime.nextRunAt = null;
       void runCycle(true);
@@ -410,7 +410,7 @@ export function mountItchAutoConsole(): void {
     saveRuntime(runtime);
     stopHeartbeat();
     void releaseWakeLock();
-    updateStatus(cycleActive ? '本轮结束后停止' : '已停止');
+    updateStatus(cycleActive ? 'Stopping after current cycle' : 'Stopped');
     updateRuntimeUi();
   };
 
@@ -456,17 +456,17 @@ export function mountItchAutoConsole(): void {
   get<HTMLButtonElement>('[data-clear]').addEventListener('click', () => {
     logEntries.length = 0;
     logsEl.replaceChildren();
-    setText('[data-log-count]', `日志 0 / ${MAX_LOG_ENTRIES}`);
+    setText('[data-log-count]', `Logs 0 / ${MAX_LOG_ENTRIES}`);
   });
   get<HTMLButtonElement>('[data-copy]').addEventListener('click', () => {
-    const text = logEntries.map((entry) => `${new Date(entry.timestamp).toLocaleString('zh-CN', { hour12: false })} ${entry.level.toUpperCase()} ${entry.message}${entry.details ? ` ${entry.details}` : ''}`).join('\n');
+    const text = logEntries.map((entry) => `${new Date(entry.timestamp).toLocaleString(undefined, { hour12: false })} ${entry.level.toUpperCase()} ${entry.message}${entry.details ? ` ${entry.details}` : ''}`).join('\n');
     GM_setClipboard(text, 'text');
   });
   get<HTMLButtonElement>('[data-copy-site]').addEventListener('click', () => {
     GM_setClipboard(window.location.hostname, 'text');
     const button = get<HTMLButtonElement>('[data-copy-site]');
-    button.textContent = '已复制';
-    window.setTimeout(() => { button.textContent = '复制站点'; }, 1500);
+    button.textContent = 'Copied';
+    window.setTimeout(() => { button.textContent = 'Copy Site'; }, 1500);
   });
 
   document.addEventListener('visibilitychange', () => {

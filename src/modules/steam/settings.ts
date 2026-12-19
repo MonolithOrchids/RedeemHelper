@@ -44,9 +44,9 @@ function showHistory(): void {
     showModal({
       closeOnClickOutside: false,
       className: 'swal-user',
-      title: '上次激活记录：',
+      title: 'Last Redemption History:',
       content: htmlToElement(history[0]),
-      buttons: { confirm: '确定' }
+      buttons: { confirm: 'OK' }
     });
 
     if (history[1]) {
@@ -56,7 +56,7 @@ function showHistory(): void {
       }, 0);
     }
   } else {
-    showModal({ closeOnClickOutside: false, title: '没有操作记录！', icon: 'error', buttons: { cancel: '关闭' } });
+    showModal({ closeOnClickOutside: false, title: 'No redemption history found!', icon: 'error', buttons: { cancel: 'Close' } });
   }
 }
 
@@ -70,16 +70,16 @@ function showSwitchKey(): void {
 
   showModal({
     closeOnClickOutside: false,
-    title: '请选择要转换成什么格式：',
+    title: 'Select target key format:',
     content,
-    buttons: { confirm: '确定', cancel: '关闭' }
+    buttons: { confirm: 'OK', cancel: 'Close' }
   }).then((value) => {
     if (value) {
       const selectedValue = content.querySelector<HTMLInputElement>('input[name="keyType"]:checked')?.value;
       if (selectedValue) {
         showSwitchArea(selectedValue);
       } else {
-        showModal({ closeOnClickOutside: false, title: '请选择要将key转换成什么格式！', icon: 'warning' }).then(() => showSwitchKey());
+        showModal({ closeOnClickOutside: false, title: 'Please select a format to convert keys to!', icon: 'warning' }).then(() => showSwitchKey());
       }
     }
   });
@@ -94,9 +94,9 @@ function showSwitchArea(type: string): void {
 
   showModal({
     closeOnClickOutside: false,
-    title: '请输入要转换的key:',
+    title: 'Enter keys to convert:',
     content: textarea,
-    buttons: { confirm: '转换', back: '返回', cancel: '关闭' }
+    buttons: { confirm: 'Convert', back: 'Back', cancel: 'Close' }
   }).then((value) => {
     if (value === 'back') {
       showSwitchKey();
@@ -126,9 +126,9 @@ function showKey(key: string, type: string): void {
   showModal({
     closeOnClickOutside: false,
     icon: 'success',
-    title: '转换成功！',
+    title: 'Converted successfully!',
     content: textarea,
-    buttons: { confirm: '返回', cancel: '关闭' }
+    buttons: { confirm: 'Back', cancel: 'Close' }
   }).then((value) => {
     if (value) showSwitchArea(type);
   });
@@ -144,33 +144,33 @@ export function openSteamSettingsDialog(): void {
   const setting = getSteamSettings();
   const div = htmlToElement(`
     <div id="hclonely-asf">
-      <input type="checkbox" name="newTab" ${setting.newTab ? 'checked' : ''} title="开启ASF激活后此功能无效"/>
-      <span title="开启ASF激活后此功能无效">新标签页激活</span><br/>
-      <input type="checkbox" name="copyListen" ${setting.copyListen ? 'checked' : ''} title="复制key时询问是否激活"/>
-      <span title="复制key时询问是否激活">开启复制捕捉</span>
-      <input type="checkbox" name="selectListen" ${setting.selectListen ? 'checked' : ''} title="选中key时显示激活图标"/>
-      <span title="选中key时显示激活图标">开启选中捕捉</span>
-      <input type="checkbox" name="clickListen" ${setting.clickListen ? 'checked' : ''} title="点击key时添加激活链接"/>
-      <span title="点击key时添加激活链接">开启点击捕捉</span><br/>
-      <input type="checkbox" name="allKeyListen" ${setting.allKeyListen ? 'checked' : ''} title="匹配页面内所有符合steam key格式的内容"/>
-      <span title="匹配页面内所有符合steam key格式的内容">捕捉页面内所有key</span>
-      <div class="rh-modal-title">ASF IPC设置</div>
-      <span>ASF IPC协议</span><input type="text" name="asfProtocol" value="${setting.asfProtocol}" placeholder="http或https,默认为http"/><br/>
-      <span>ASF IPC地址</span><input type="text" name="asfHost" value="${setting.asfHost}" placeholder="ip地址或域名,默认为127.0.0.1"/><br/>
-      <span>ASF IPC端口</span><input type="text" name="asfPort" value="${setting.asfPort}" placeholder="默认1242"/><br/>
-      <span>ASF IPC密码</span><input type="text" name="asfPassword" value="${setting.asfPassword}" placeholder="ASF IPC密码"/><br/>
-      <span>ASF Bot名字</span><input type="text" name="asfBot" value="${setting.asfBot}" placeholder="ASF Bot name,可留空"/><br/>
-      <input type="checkbox" name="asf" ${setting.asf ? 'checked' : ''} title="此功能默认关闭新标签页激活"/>
-      <span title="此功能默认关闭新标签页激活">开启ASF激活</span>
+      <input type="checkbox" name="newTab" ${setting.newTab ? 'checked' : ''} title="Disabled when ASF redemption is enabled"/>
+      <span title="Disabled when ASF redemption is enabled">Redeem in new tab</span><br/>
+      <input type="checkbox" name="copyListen" ${setting.copyListen ? 'checked' : ''} title="Prompt to redeem when copying a key"/>
+      <span title="Prompt to redeem when copying a key">Capture on copy</span>
+      <input type="checkbox" name="selectListen" ${setting.selectListen ? 'checked' : ''} title="Show a redeem icon when selecting a key"/>
+      <span title="Show a redeem icon when selecting a key">Capture on select</span>
+      <input type="checkbox" name="clickListen" ${setting.clickListen ? 'checked' : ''} title="Turn clicked keys into redemption links"/>
+      <span title="Turn clicked keys into redemption links">Capture on click</span><br/>
+      <input type="checkbox" name="allKeyListen" ${setting.allKeyListen ? 'checked' : ''} title="Match all Steam keys found on the page"/>
+      <span title="Match all Steam keys found on the page">Capture all keys on page</span>
+      <div class="rh-modal-title">ASF IPC Settings</div>
+      <span>ASF IPC Protocol</span><input type="text" name="asfProtocol" value="${setting.asfProtocol}" placeholder="http or https (default: http)"/><br/>
+      <span>ASF IPC Host</span><input type="text" name="asfHost" value="${setting.asfHost}" placeholder="IP or hostname (default: 127.0.0.1)"/><br/>
+      <span>ASF IPC Port</span><input type="text" name="asfPort" value="${setting.asfPort}" placeholder="Default: 1242"/><br/>
+      <span>ASF IPC Password</span><input type="text" name="asfPassword" value="${setting.asfPassword}" placeholder="ASF IPC password"/><br/>
+      <span>ASF Bot Name</span><input type="text" name="asfBot" value="${setting.asfBot}" placeholder="ASF Bot name (optional)"/><br/>
+      <input type="checkbox" name="asf" ${setting.asf ? 'checked' : ''} title="Disables new-tab redemption by default"/>
+      <span title="Disables new-tab redemption by default">Enable ASF redemption</span>
     </div>
   `);
 
   showModal({
     closeOnClickOutside: false,
     className: 'asf-class',
-    title: '全局设置',
+    title: 'Global Settings',
     content: div,
-    buttons: { save: '保存', showHistory: '上次激活记录', showSwitchKey: 'Key格式转换', cancel: '取消' }
+    buttons: { save: 'Save', showHistory: 'Last History', showSwitchKey: 'Key Formatter', cancel: 'Cancel' }
   }).then((value) => {
     if (value === 'save') {
       const next: Partial<SteamSettings> = {};
@@ -186,7 +186,7 @@ export function openSteamSettingsDialog(): void {
         }
       });
       saveSteamSettings(next);
-      showModal({ closeOnClickOutside: false, icon: 'success', title: '保存成功！', text: '刷新页面后生效！', buttons: { confirm: '确定' } });
+      showModal({ closeOnClickOutside: false, icon: 'success', title: 'Saved!', text: 'Refresh the page for changes to take effect.', buttons: { confirm: 'OK' } });
     } else if (value === 'showHistory') {
       showHistory();
     } else if (value === 'showSwitchKey') {
